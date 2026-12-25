@@ -1,0 +1,27 @@
+name: Thai Live TV build
+
+on:
+  push:
+    paths: ['ThaiLiveTV/**', '.github/workflows/thai-live-tv.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ThaiLiveTV
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test playlist parser
+        run: swiftc ThaiLiveTV/Core/M3UParser.swift Tests/main.swift -o "$RUNNER_TEMP/m3utest" && "$RUNNER_TEMP/m3utest"
+      - name: Build for Apple TV simulator
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ThaiLiveTV.xcodeproj -target ThaiLiveTV \
+            -sdk appletvsimulator -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/build"
