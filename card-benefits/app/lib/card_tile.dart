@@ -81,9 +81,12 @@ class ColorChoice extends StatelessWidget {
           icon: Icon(Icons.circle, color: e.value, size: 28),
           selectedIcon: Icon(Icons.check_circle, color: e.value, size: 28),
           style: IconButton.styleFrom(
-            side: e.key == value
-                ? BorderSide(color: Theme.of(context).colorScheme.primary)
-                : null,
+            // Outlined, so the black swatch shows on a dark theme.
+            side: BorderSide(
+              color: e.key == value
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outline,
+            ),
           ),
         ),
     ],
