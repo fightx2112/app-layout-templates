@@ -2,6 +2,7 @@ import 'dart:ui' show DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 
+import 'app_icon.dart';
 import 'models.dart';
 import 'purchase.dart';
 import 'store.dart';
@@ -23,11 +24,12 @@ const _destinations = [
 ];
 
 class HomeShell extends StatefulWidget {
-  const HomeShell(
-      {super.key,
-      required this.store,
-      required this.purchases,
-      required this.catalog});
+  const HomeShell({
+    super.key,
+    required this.store,
+    required this.purchases,
+    required this.catalog,
+  });
   final Store store;
   final Purchases purchases;
   final List<CreditCard> catalog;
@@ -62,63 +64,75 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final wide = MediaQuery.sizeOf(context).width >= wideWidth;
-          final body = switch (tab) {
-            0 => _toUse(wide),
-            1 => _cards(),
-            _ => _best(),
-          };
-          return Scaffold(
-            body: SafeArea(
-              child: Row(children: [
-                if (wide) ...[
-                  NavigationRail(
-                    backgroundColor: ink,
-                    indicatorColor: lime,
-                    selectedIndex: tab,
-                    labelType: NavigationRailLabelType.all,
-                    unselectedIconTheme:
-                        const IconThemeData(color: Colors.white),
-                    unselectedLabelTextStyle:
-                        const TextStyle(color: Colors.white),
-                    selectedLabelTextStyle: const TextStyle(
-                        color: lime, fontWeight: FontWeight.w600),
-                    onDestinationSelected: (i) => setState(() => tab = i),
-                    destinations: [
-                      for (final d in _destinations)
-                        NavigationRailDestination(
-                            icon: Icon(d.$1), label: Text(d.$2)),
-                    ],
+    listenable: store,
+    builder: (context, _) {
+      final wide = MediaQuery.sizeOf(context).width >= wideWidth;
+      final body = switch (tab) {
+        0 => _toUse(wide),
+        1 => _cards(),
+        _ => _best(),
+      };
+      return Scaffold(
+        body: SafeArea(
+          child: Row(
+            children: [
+              if (wide) ...[
+                NavigationRail(
+                  backgroundColor: Palette.of(context).panel,
+                  indicatorColor: Palette.of(context).accent,
+                  selectedIconTheme: const IconThemeData(
+                    color: Color(0xFF111111),
                   ),
+                  selectedIndex: tab,
+                  labelType: NavigationRailLabelType.all,
+                  unselectedIconTheme: const IconThemeData(color: Colors.white),
+                  unselectedLabelTextStyle: const TextStyle(
+                    color: Colors.white,
+                  ),
+                  selectedLabelTextStyle: TextStyle(
+                    color: Palette.of(context).accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onDestinationSelected: (i) => setState(() => tab = i),
+                  destinations: [
+                    for (final d in _destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.$1),
+                        label: Text(d.$2),
+                      ),
+                  ],
+                ),
+              ],
+              Expanded(child: body),
+            ],
+          ),
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                selectedIndex: tab,
+                onDestinationSelected: (i) => setState(() => tab = i),
+                destinations: [
+                  for (final d in _destinations)
+                    NavigationDestination(icon: Icon(d.$1), label: d.$2),
                 ],
-                Expanded(child: body),
-              ]),
-            ),
-            bottomNavigationBar: wide
-                ? null
-                : NavigationBar(
-                    selectedIndex: tab,
-                    onDestinationSelected: (i) => setState(() => tab = i),
-                    destinations: [
-                      for (final d in _destinations)
-                        NavigationDestination(icon: Icon(d.$1), label: d.$2),
-                    ],
-                  ),
-          );
-        },
+              ),
       );
+    },
+  );
 
   Widget _page(List<Widget> children) => ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        for (final c in children)
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: c)
-      ]);
+    padding: const EdgeInsets.all(20),
+    children: [
+      for (final c in children)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: c),
+    ],
+  );
 
-  Widget _title(String t) => Text(t,
-      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700));
+  Widget _title(String t) => Text(
+    t,
+    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+  );
 
   // ---- To use -------------------------------------------------------------
 
@@ -131,11 +145,36 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         dues.where((d) => id(d) == selected).firstOrNull ?? dues.firstOrNull;
 
     final list = _page([
+      Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(
+              AppIconChoice.classic.asset,
+              width: 32,
+              height: 32,
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Credvo',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Appearance',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: _themes,
+          ),
+        ],
+      ),
       _title('Use it or lose it'),
       if (store.cards.isEmpty)
         FilledButton(
-            onPressed: () => setState(() => tab = 1),
-            child: const Text('Add your first card'))
+          onPressed: () => setState(() => tab = 1),
+          child: const Text('Add your first card'),
+        )
       else
         _hero(total, open),
       for (final d in dues)
@@ -145,99 +184,200 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           onTap: () {
             setState(() => selected = id(d));
             if (!wide) {
-              Navigator.of(context).push(MaterialPageRoute<void>(
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
                   builder: (_) => Scaffold(
-                        appBar: AppBar(),
-                        body: ListenableBuilder(
-                          listenable: store,
-                          builder: (context, _) =>
-                              _Detail(store, d.card, d.benefit),
-                        ),
-                      )));
+                    appBar: AppBar(),
+                    body: ListenableBuilder(
+                      listenable: store,
+                      builder: (context, _) =>
+                          _Detail(store, d.card, d.benefit),
+                    ),
+                  ),
+                ),
+              );
             }
           },
         ),
     ]);
     if (!wide || current == null) return list;
 
-    return LayoutBuilder(builder: (context, box) {
-      // On a book-style foldable, keep both panes clear of a vertical hinge.
-      final media = MediaQuery.of(context);
-      final hinge = media.displayFeatures
-          .where((f) =>
-              (f.type == DisplayFeatureType.hinge ||
-                  f.type == DisplayFeatureType.fold) &&
-              f.bounds.height > f.bounds.width)
-          .firstOrNull;
-      final paneLeft = media.size.width - box.maxWidth;
-      var listWidth = (box.maxWidth * 0.45).clamp(260.0, 420.0);
-      var gap = 1.0;
-      if (hinge != null && hinge.bounds.left - paneLeft >= 240) {
-        listWidth = hinge.bounds.left - paneLeft;
-        gap = hinge.bounds.width < 1 ? 1 : hinge.bounds.width;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // On a book-style foldable, keep both panes clear of a vertical hinge.
+        final media = MediaQuery.of(context);
+        final hinge = media.displayFeatures
+            .where(
+              (f) =>
+                  (f.type == DisplayFeatureType.hinge ||
+                      f.type == DisplayFeatureType.fold) &&
+                  f.bounds.height > f.bounds.width,
+            )
+            .firstOrNull;
+        final paneLeft = media.size.width - box.maxWidth;
+        var listWidth = (box.maxWidth * 0.45).clamp(260.0, 420.0);
+        var gap = 1.0;
+        if (hinge != null && hinge.bounds.left - paneLeft >= 240) {
+          listWidth = hinge.bounds.left - paneLeft;
+          gap = hinge.bounds.width < 1 ? 1 : hinge.bounds.width;
+        }
+        return Row(
+          children: [
+            SizedBox(width: listWidth, child: list),
+            SizedBox(
+              width: gap,
+              child: ColoredBox(color: Palette.of(context).border),
+            ),
+            Expanded(
+              child: ColoredBox(
+                color: Theme.of(context).cardTheme.color!,
+                child: _Detail(store, current.card, current.benefit),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Theme and home screen icon. The extras come with the unlock.
+  Future<void> _themes() async {
+    final icon = await AppIcons.current();
+    if (!mounted) return;
+    Widget? mark(bool current, bool locked) => current
+        ? const Icon(Icons.check)
+        : locked
+        ? const Icon(Icons.lock_outline, semanticLabel: 'Locked')
+        : null;
+    Widget heading(String t) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700)),
+    );
+    final picked = await showModalBottomSheet<Enum>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            heading('Theme'),
+            for (final t in AppTheme.values)
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: t.panel,
+                  child: CircleAvatar(radius: 8, backgroundColor: t.accent),
+                ),
+                title: Text(t.label),
+                trailing: mark(
+                  t == store.theme,
+                  !store.unlocked && t != AppTheme.free,
+                ),
+                onTap: () => Navigator.pop(context, t),
+              ),
+            if (AppIcons.supported) ...[
+              heading('App icon'),
+              for (final i in AppIconChoice.values)
+                ListTile(
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(i.asset, width: 40, height: 40),
+                  ),
+                  title: Text(i.label),
+                  trailing: mark(
+                    i == icon,
+                    !store.unlocked && i != AppIconChoice.classic,
+                  ),
+                  onTap: () => Navigator.pop(context, i),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (picked is AppTheme) {
+      if (!store.setTheme(picked)) _paywall();
+    } else if (picked is AppIconChoice) {
+      if (!store.unlocked && picked != AppIconChoice.classic) {
+        _paywall();
+      } else if (!await AppIcons.set(picked) && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not change the icon.')),
+        );
       }
-      return Row(children: [
-        SizedBox(width: listWidth, child: list),
-        SizedBox(width: gap, child: const ColoredBox(color: Color(0xFFD5DCD6))),
-        Expanded(
-            child: ColoredBox(
-                color: Colors.white,
-                child: _Detail(store, current.card, current.benefit))),
-      ]);
-    });
+    }
   }
 
   Widget _hero(double total, List<Due> open) => Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-            color: ink, borderRadius: BorderRadius.circular(24)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Still unused', style: TextStyle(color: Colors.white70)),
-          Text(money(total),
-              style: const TextStyle(
-                  color: lime, fontSize: 44, fontWeight: FontWeight.w700)),
-          Text(
-              open.isEmpty
-                  ? 'Everything is used for now.'
-                  : 'Next: ${open.first.benefit.name}, ${daysText(open.first.daysLeft).toLowerCase()}.',
-              style: const TextStyle(color: Colors.white)),
-        ]),
-      );
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(
+      color: Palette.of(context).panel,
+      border: Border.all(color: Palette.of(context).border),
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Still unused', style: TextStyle(color: Colors.white70)),
+        Text(
+          money(total),
+          style: TextStyle(
+            color: Palette.of(context).accent,
+            fontSize: 44,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          open.isEmpty
+              ? 'Everything is used for now.'
+              : 'Next: ${open.first.benefit.name}, ${daysText(open.first.daysLeft).toLowerCase()}.',
+          style: const TextStyle(color: Colors.white),
+        ),
+      ],
+    ),
+  );
 
   // ---- Cards --------------------------------------------------------------
 
   Widget _cards() => _page([
-        _title('My cards'),
-        for (final c in store.cards)
-          Card(
-            margin: EdgeInsets.zero,
-            child: ExpansionTile(
-              shape: const Border(),
-              title: Text(c.name),
-              subtitle: Text(
-                  'Fee ${money(c.fee)} · ${money(c.usedThisYear(store.now()))} used this year'),
+    _title('My cards'),
+    for (final c in store.cards)
+      Card(
+        margin: EdgeInsets.zero,
+        child: ExpansionTile(
+          shape: const Border(),
+          title: Text(c.name),
+          subtitle: Text(
+            'Fee ${money(c.fee)} · ${money(c.usedThisYear(store.now()))} used this year',
+          ),
+          children: [
+            for (final b in c.benefits)
+              ListTile(
+                title: Text(b.name),
+                subtitle: Text('${money(b.amount)} · ${b.period.label}'),
+              ),
+            OverflowBar(
               children: [
-                for (final b in c.benefits)
-                  ListTile(
-                      title: Text(b.name),
-                      subtitle: Text('${money(b.amount)} · ${b.period.label}')),
-                OverflowBar(children: [
-                  TextButton(
-                      onPressed: () => _addBenefit(c),
-                      child: const Text('Add a benefit')),
-                  TextButton(
-                      onPressed: () => _confirmRemove(c),
-                      child: const Text('Remove card')),
-                ]),
+                TextButton(
+                  onPressed: () => _addBenefit(c),
+                  child: const Text('Add a benefit'),
+                ),
+                TextButton(
+                  onPressed: () => _confirmRemove(c),
+                  child: const Text('Remove card'),
+                ),
               ],
             ),
-          ),
-        FilledButton(onPressed: _addCard, child: const Text('Add a card')),
-        if (!store.unlocked)
-          OutlinedButton(
-              onPressed: _paywall,
-              child: const Text('Unlock all cards, one payment')),
-      ]);
+          ],
+        ),
+      ),
+    FilledButton(onPressed: _addCard, child: const Text('Add a card')),
+    if (!store.unlocked)
+      OutlinedButton(
+        onPressed: _paywall,
+        child: const Text('Unlock all cards, one payment'),
+      ),
+  ]);
 
   Future<void> _addCard() async {
     if (!store.canAddCard) return _paywall();
@@ -245,29 +385,33 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          for (final c in widget.catalog)
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final c in widget.catalog)
+              ListTile(
+                title: Text(c.name),
+                subtitle: Text('Fee ${money(c.fee)} · made-up sample'),
+                enabled: !store.cards.any((x) => x.id == c.id),
+                onTap: () => Navigator.pop(context, c),
+              ),
             ListTile(
-              title: Text(c.name),
-              subtitle: Text('Fee ${money(c.fee)} · made-up sample'),
-              enabled: !store.cards.any((x) => x.id == c.id),
-              onTap: () => Navigator.pop(context, c),
+              leading: const Icon(Icons.add),
+              title: const Text('My card is not listed'),
+              onTap: () =>
+                  Navigator.pop(context, CreditCard(id: '', name: '', fee: 0)),
             ),
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text('My card is not listed'),
-            onTap: () => Navigator.pop(
-                context, CreditCard(id: '', name: '', fee: 0)),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
     if (picked == null || !mounted) return;
     if (picked.id.isEmpty) {
       final v = await _ask('Your card', ['Card name', 'Annual fee'], {1});
       if (v == null) return;
-      store.addCard(CreditCard(
-          id: _newId(), name: v[0], fee: double.parse(v[1])));
+      store.addCard(
+        CreditCard(id: _newId(), name: v[0], fee: double.parse(v[1])),
+      );
     } else {
       // Copy, so usage is never written into the catalog.
       store.addCard(CreditCard.fromJson(picked.toJson()));
@@ -276,33 +420,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _addBenefit(CreditCard c) async {
     var period = Period.monthly;
-    final v = await _ask('New benefit', ['Name', 'Amount'], {1},
-        extra: StatefulBuilder(
-          builder: (context, set) => DropdownButton<Period>(
-            isExpanded: true,
-            value: period,
-            items: [
-              for (final p in Period.values)
-                DropdownMenuItem(value: p, child: Text(p.label))
-            ],
-            onChanged: (p) => set(() => period = p!),
-          ),
-        ));
+    final v = await _ask(
+      'New benefit',
+      ['Name', 'Amount'],
+      {1},
+      extra: StatefulBuilder(
+        builder: (context, set) => DropdownButton<Period>(
+          isExpanded: true,
+          value: period,
+          items: [
+            for (final p in Period.values)
+              DropdownMenuItem(value: p, child: Text(p.label)),
+          ],
+          onChanged: (p) => set(() => period = p!),
+        ),
+      ),
+    );
     if (v == null) return;
     store.addBenefit(
-        c,
-        Benefit(
-            id: _newId(),
-            name: v[0],
-            amount: double.parse(v[1]),
-            period: period));
+      c,
+      Benefit(
+        id: _newId(),
+        name: v[0],
+        amount: double.parse(v[1]),
+        period: period,
+      ),
+    );
   }
 
   String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
   /// A small form. Returns null if cancelled.
-  Future<List<String>?> _ask(String title, List<String> labels, Set<int> numbers,
-      {Widget? extra}) {
+  Future<List<String>?> _ask(
+    String title,
+    List<String> labels,
+    Set<int> numbers, {
+    Widget? extra,
+  }) {
     final form = GlobalKey<FormState>();
     final values = List.filled(labels.length, '');
     return showDialog<List<String>>(
@@ -311,38 +465,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         title: Text(title),
         content: Form(
           key: form,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < labels.length; i++)
-              TextFormField(
-                decoration: InputDecoration(labelText: labels[i]),
-                keyboardType: numbers.contains(i)
-                    ? const TextInputType.numberWithOptions(decimal: true)
-                    : null,
-                validator: (s) {
-                  final t = (s ?? '').trim();
-                  if (t.isEmpty) return 'Required';
-                  if (!numbers.contains(i)) return null;
-                  final n = double.tryParse(t);
-                  return n == null || !n.isFinite || n < 0
-                      ? 'Enter a number'
-                      : null;
-                },
-                onSaved: (s) => values[i] = s!.trim(),
-              ),
-            ?extra,
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                TextFormField(
+                  decoration: InputDecoration(labelText: labels[i]),
+                  keyboardType: numbers.contains(i)
+                      ? const TextInputType.numberWithOptions(decimal: true)
+                      : null,
+                  validator: (s) {
+                    final t = (s ?? '').trim();
+                    if (t.isEmpty) return 'Required';
+                    if (!numbers.contains(i)) return null;
+                    final n = double.tryParse(t);
+                    return n == null || !n.isFinite || n < 0
+                        ? 'Enter a number'
+                        : null;
+                  },
+                  onSaved: (s) => values[i] = s!.trim(),
+                ),
+              ?extra,
+            ],
+          ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () {
-                if (!form.currentState!.validate()) return;
-                form.currentState!.save();
-                Navigator.pop(context, values);
-              },
-              child: const Text('Save')),
+            onPressed: () {
+              if (!form.currentState!.validate()) return;
+              form.currentState!.save();
+              Navigator.pop(context, values);
+            },
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -356,19 +515,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         content: const Text('Its usage history is deleted too.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Remove')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
         ],
       ),
     );
     if (yes == true) store.removeCard(c);
   }
 
-  void _paywall() => Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => Paywall(store, widget.purchases)));
+  void _paywall() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => Paywall(store, widget.purchases)),
+  );
 
   // ---- Best card ----------------------------------------------------------
 
@@ -383,9 +545,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           child: ListTile(
             title: Text(e.key),
             subtitle: Text(e.value.$1.name),
-            trailing: Text('${money(e.value.$2).substring(1)}×',
-                style: const TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w700)),
+            trailing: Text(
+              '${money(e.value.$2).substring(1)}×',
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
           ),
         ),
       if (best.isNotEmpty)
@@ -395,58 +558,82 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 }
 
 class _DueTile extends StatelessWidget {
-  const _DueTile(
-      {required this.due, required this.selected, required this.onTap});
+  const _DueTile({
+    required this.due,
+    required this.selected,
+    required this.onTap,
+  });
   final Due due;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-              color: selected ? green : const Color(0xFFE0E5DF),
-              width: selected ? 2 : 1),
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(
+        color: selected
+            ? Theme.of(context).colorScheme.primary
+            : Palette.of(context).border,
+        width: selected ? 2 : 1,
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    due.benefit.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  money(due.left),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: due.benefit.amount <= 0
+                  ? 0
+                  : 1 - due.left / due.benefit.amount,
+              semanticsLabel: 'Used',
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(child: Text(due.card.name)),
+                Text(
+                  due.left <= 0 ? 'Used up' : daysText(due.daysLeft),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: due.left > 0 && due.daysLeft <= 14
+                        ? Palette.of(context).warn
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Expanded(
-                        child: Text(due.benefit.name,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w600))),
-                    Text(money(due.left),
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700)),
-                  ]),
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(
-                      value: due.benefit.amount <= 0
-                          ? 0
-                          : 1 - due.left / due.benefit.amount,
-                      semanticsLabel: 'Used'),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(child: Text(due.card.name)),
-                    Text(due.left <= 0 ? 'Used up' : daysText(due.daysLeft),
-                        style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: due.left > 0 && due.daysLeft <= 14
-                                ? warn
-                                : null)),
-                  ]),
-                ]),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Detail extends StatelessWidget {
@@ -469,11 +656,13 @@ class _Detail extends StatelessWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, double.tryParse(text)),
-              child: const Text('Save')),
+            onPressed: () => Navigator.pop(context, double.tryParse(text)),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -486,37 +675,52 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final due = Due(card, benefit, store.now());
     final last = due.window.lastDay;
-    return ListView(padding: const EdgeInsets.all(28), children: [
-      Text('${card.name} · ${benefit.period.label}'),
-      const SizedBox(height: 8),
-      Text('${money(benefit.amount)} ${benefit.name}',
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      Text(
-          '${money(due.left)} left. Use by ${MaterialLocalizations.of(context).formatMediumDate(DateTime(last.year, last.month, last.day))}.'),
-      const SizedBox(height: 20),
-      Wrap(spacing: 12, runSpacing: 12, children: [
-        if (due.left > 0) ...[
-          FilledButton(
-              onPressed: () => _log(context),
-              child: const Text('Log a purchase')),
-          OutlinedButton(
-              onPressed: () => store.logUse(card, benefit, due.left),
-              child: const Text('Mark all used')),
+    return ListView(
+      padding: const EdgeInsets.all(28),
+      children: [
+        Text('${card.name} · ${benefit.period.label}'),
+        const SizedBox(height: 8),
+        Text(
+          '${money(benefit.amount)} ${benefit.name}',
+          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${money(due.left)} left. Use by ${MaterialLocalizations.of(context).formatMediumDate(DateTime(last.year, last.month, last.day))}.',
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            if (due.left > 0) ...[
+              FilledButton(
+                onPressed: () => _log(context),
+                child: const Text('Log a purchase'),
+              ),
+              OutlinedButton(
+                onPressed: () => store.logUse(card, benefit, due.left),
+                child: const Text('Mark all used'),
+              ),
+            ],
+            if (due.left < benefit.amount)
+              TextButton(
+                onPressed: () => store.resetUse(card, benefit),
+                child: const Text('Reset'),
+              ),
+          ],
+        ),
+        if (benefit.where.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const Text(
+            'Where it works',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+          for (final w in benefit.where)
+            ListTile(contentPadding: EdgeInsets.zero, title: Text(w)),
         ],
-        if (due.left < benefit.amount)
-          TextButton(
-              onPressed: () => store.resetUse(card, benefit),
-              child: const Text('Reset')),
-      ]),
-      if (benefit.where.isNotEmpty) ...[
-        const SizedBox(height: 24),
-        const Text('Where it works',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        for (final w in benefit.where)
-          ListTile(contentPadding: EdgeInsets.zero, title: Text(w)),
       ],
-    ]);
+    );
   }
 }
 
@@ -526,24 +730,35 @@ class Paywall extends StatelessWidget {
   final Purchases purchases;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: ink,
-        appBar: AppBar(backgroundColor: ink, foregroundColor: Colors.white),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([store, purchases]),
-          builder: (context, _) => Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: ListView(padding: const EdgeInsets.all(24), children: [
-                const Text('Get back what your annual fees pay for',
-                    style: TextStyle(
-                        color: lime,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700)),
+  Widget build(BuildContext context) {
+    final palette = Palette.of(context);
+    return Scaffold(
+      backgroundColor: palette.panel,
+      appBar: AppBar(
+        backgroundColor: palette.panel,
+        foregroundColor: Colors.white,
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([store, purchases]),
+        builder: (context, _) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                Text(
+                  'Get back what your annual fees pay for',
+                  style: TextStyle(
+                    color: palette.accent,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 24),
                 for (final (title, sub) in const [
                   ('All your cards', 'The free version holds two'),
                   ('Deadline reminders', 'Before every credit expires'),
+                  ('Themes and icons', 'Make Credvo look the way you like'),
                   ('No bank login', 'Your card numbers are never asked for'),
                 ])
                   ListTile(
@@ -554,33 +769,50 @@ class Paywall extends StatelessWidget {
                   ),
                 const SizedBox(height: 24),
                 if (store.unlocked)
-                  const Text('Unlocked. Thank you!',
-                      style: TextStyle(color: lime, fontSize: 20))
+                  Text(
+                    'Unlocked. Thank you!',
+                    style: TextStyle(color: palette.accent, fontSize: 20),
+                  )
                 else ...[
-                  Text('${purchases.product?.price ?? '\$14.99'} once',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700)),
-                  const Text('No subscription.',
-                      style: TextStyle(color: Colors.white70)),
+                  Text(
+                    '${purchases.product?.price ?? '\$14.99'} once',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Text(
+                    'No subscription.',
+                    style: TextStyle(color: Colors.white70),
+                  ),
                   const SizedBox(height: 16),
                   FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: lime, foregroundColor: ink),
-                      onPressed: purchases.buy,
-                      child: const Text('Buy once')),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: palette.accent,
+                      foregroundColor: const Color(0xFF111111),
+                    ),
+                    onPressed: purchases.buy,
+                    child: const Text('Buy once'),
+                  ),
                   TextButton(
-                      onPressed: purchases.restore,
-                      child: const Text('Restore purchase',
-                          style: TextStyle(color: Colors.white))),
+                    onPressed: purchases.restore,
+                    child: const Text(
+                      'Restore purchase',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
                   if (purchases.error != null)
-                    Text(purchases.error!,
-                        style: const TextStyle(color: Colors.white)),
+                    Text(
+                      purchases.error!,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                 ],
-              ]),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }

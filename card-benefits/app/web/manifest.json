@@ -1,11 +1,11 @@
 {
-    "name": "card_benefits",
-    "short_name": "card_benefits",
+    "name": "Credvo",
+    "short_name": "Credvo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Use your card benefits before they expire.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

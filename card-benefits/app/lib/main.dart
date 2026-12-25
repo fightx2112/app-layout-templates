@@ -9,14 +9,12 @@ import 'purchase.dart';
 import 'reminders.dart';
 import 'screens.dart';
 import 'store.dart';
-import 'theme.dart';
 
 Future<List<CreditCard>> loadCatalog() async => [
-      for (final c
-          in jsonDecode(await rootBundle.loadString('assets/catalog.json'))
-              as List)
-        CreditCard.fromJson((c as Map).cast<String, dynamic>())
-    ];
+  for (final c
+      in jsonDecode(await rootBundle.loadString('assets/catalog.json')) as List)
+    CreditCard.fromJson((c as Map).cast<String, dynamic>()),
+];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,20 +27,24 @@ Future<void> main() async {
 }
 
 class App extends StatelessWidget {
-  const App(
-      {super.key,
-      required this.store,
-      required this.purchases,
-      required this.catalog});
+  const App({
+    super.key,
+    required this.store,
+    required this.purchases,
+    required this.catalog,
+  });
   final Store store;
   final Purchases purchases;
   final List<CreditCard> catalog;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Card Benefits',
-        debugShowCheckedModeBanner: false,
-        theme: appTheme(),
-        home: HomeShell(store: store, purchases: purchases, catalog: catalog),
-      );
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (context, _) => MaterialApp(
+      title: 'Credvo',
+      debugShowCheckedModeBanner: false,
+      theme: store.theme.data,
+      home: HomeShell(store: store, purchases: purchases, catalog: catalog),
+    ),
+  );
 }

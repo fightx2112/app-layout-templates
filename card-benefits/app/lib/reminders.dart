@@ -23,12 +23,14 @@ List<Reminder> planReminders(List<CreditCard> cards, DateTime now) {
     for (final before in const [7, 1]) {
       final date = due.window.lastDay.subtract(Duration(days: before));
       if (!date.isAfter(today)) continue;
-      out.add(Reminder(
-        date,
-        '\$${due.left.toStringAsFixed(0)} ${due.benefit.name} expires '
-            '${before == 1 ? 'tomorrow' : 'in $before days'}',
-        'Use it with ${due.card.name}.',
-      ));
+      out.add(
+        Reminder(
+          date,
+          '\$${due.left.toStringAsFixed(0)} ${due.benefit.name} expires '
+              '${before == 1 ? 'tomorrow' : 'in $before days'}',
+          'Use it with ${due.card.name}.',
+        ),
+      );
     }
   }
   out.sort((a, b) => a.date.compareTo(b.date));
@@ -58,7 +60,8 @@ class Reminders {
     );
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.requestNotificationsPermission();
     _ready = true;
   }
@@ -78,7 +81,12 @@ class Reminders {
     var id = 0;
     for (final r in plan) {
       final when = tz.TZDateTime(
-          tz.local, r.date.year, r.date.month, r.date.day, 10);
+        tz.local,
+        r.date.year,
+        r.date.month,
+        r.date.day,
+        10,
+      );
       if (when.isBefore(tz.TZDateTime.now(tz.local))) continue;
       await _plugin.zonedSchedule(
         id: id++,

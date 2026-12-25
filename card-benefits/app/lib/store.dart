@@ -4,18 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'theme.dart';
 
 const freeCardLimit = 2;
 
 /// The user's cards, kept on the device only.
 class Store extends ChangeNotifier {
-  Store(this._prefs, {DateTime Function()? clock}) : now = clock ?? DateTime.now {
+  Store(this._prefs, {DateTime Function()? clock})
+    : now = clock ?? DateTime.now {
     try {
       final raw = _prefs.getString(_key);
       if (raw != null) {
         cards = [
           for (final c in jsonDecode(raw) as List)
-            CreditCard.fromJson((c as Map).cast<String, dynamic>())
+            CreditCard.fromJson((c as Map).cast<String, dynamic>()),
         ];
       }
     } catch (e) {
@@ -23,15 +25,32 @@ class Store extends ChangeNotifier {
       _prefs.setString('$_key-unreadable', _prefs.getString(_key)!);
     }
     unlocked = _prefs.getBool(_unlockKey) ?? false;
+    _theme =
+        AppTheme.values.asNameMap()[_prefs.getString(_themeKey)] ??
+        AppTheme.free;
   }
 
   static const _key = 'cards-v1';
   static const _unlockKey = 'unlocked';
+  static const _themeKey = 'theme';
 
   final SharedPreferences _prefs;
   final DateTime Function() now;
   List<CreditCard> cards = [];
   bool unlocked = false;
+
+  late AppTheme _theme;
+
+  /// Extra themes come with the one-time unlock.
+  AppTheme get theme => unlocked ? _theme : AppTheme.free;
+
+  bool setTheme(AppTheme t) {
+    if (!unlocked && t != AppTheme.free) return false;
+    _theme = t;
+    _prefs.setString(_themeKey, t.name);
+    notifyListeners();
+    return true;
+  }
 
   bool get canAddCard => unlocked || cards.length < freeCardLimit;
 

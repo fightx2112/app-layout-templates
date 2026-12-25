@@ -39,8 +39,9 @@ class Purchases extends ChangeNotifier {
     final p = product;
     if (p == null) return _fail('The store is not available on this device.');
     try {
-      await InAppPurchase.instance
-          .buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
+      await InAppPurchase.instance.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: p),
+      );
     } catch (e) {
       _fail('The purchase could not start.');
     }

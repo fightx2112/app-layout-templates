@@ -1,10 +1,10 @@
-# Card benefits app (Flutter)
+# Credvo (Flutter)
 
     flutter test
     flutter run
 
 Working: manual card and benefit tracking, deadline reminders, best card,
-phone and unfolded layouts, one-time unlock (`full_unlock`, non-consumable).
+phone and unfolded layouts, themes and app icons (paid), one-time unlock (`full_unlock`, non-consumable).
 
 Not built yet: location reminders, household sharing, keep-or-cancel report,
 widgets, editing a benefit. The catalog holds made-up sample cards only.
@@ -12,4 +12,4 @@ widgets, editing a benefit. The catalog holds made-up sample cards only.
 Untested: iOS and Android builds, real notifications and real purchases.
 
 Before release: set your own bundle ID (now `com.example.card_benefits`),
-app name, icons and Android signing key.
+and Android signing key. Check the name Credvo for trademarks.

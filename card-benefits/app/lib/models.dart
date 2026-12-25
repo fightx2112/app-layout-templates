@@ -75,25 +75,26 @@ class Benefit {
   final Map<String, double> used;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'amount': amount,
-        'period': period.name,
-        'cardYear': cardYear,
-        'where': where,
-        'used': used,
-      };
+    'id': id,
+    'name': name,
+    'amount': amount,
+    'period': period.name,
+    'cardYear': cardYear,
+    'where': where,
+    'used': used,
+  };
 
   factory Benefit.fromJson(Map<String, dynamic> j) => Benefit(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        amount: (j['amount'] as num).toDouble(),
-        period: Period.values.byName(j['period'] as String),
-        cardYear: j['cardYear'] as bool? ?? false,
-        where: [...(j['where'] as List? ?? const []).cast<String>()],
-        used: (j['used'] as Map? ?? const {})
-            .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    amount: (j['amount'] as num).toDouble(),
+    period: Period.values.byName(j['period'] as String),
+    cardYear: j['cardYear'] as bool? ?? false,
+    where: [...(j['where'] as List? ?? const []).cast<String>()],
+    used: (j['used'] as Map? ?? const {}).map(
+      (k, v) => MapEntry(k as String, (v as num).toDouble()),
+    ),
+  );
 }
 
 class CreditCard {
@@ -104,8 +105,8 @@ class CreditCard {
     this.opened,
     Map<String, double>? rates,
     List<Benefit>? benefits,
-  })  : rates = rates ?? {},
-        benefits = benefits ?? [];
+  }) : rates = rates ?? {},
+       benefits = benefits ?? [];
 
   final String id;
   final String name;
@@ -133,34 +134,35 @@ class CreditCard {
       .fold(0, (sum, e) => sum + e.value);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'fee': fee,
-        'opened': opened?.toIso8601String(),
-        'rates': rates,
-        'benefits': [for (final b in benefits) b.toJson()],
-      };
+    'id': id,
+    'name': name,
+    'fee': fee,
+    'opened': opened?.toIso8601String(),
+    'rates': rates,
+    'benefits': [for (final b in benefits) b.toJson()],
+  };
 
   factory CreditCard.fromJson(Map<String, dynamic> j) => CreditCard(
-        id: j['id'] as String,
-        name: j['name'] as String,
-        fee: (j['fee'] as num).toDouble(),
-        opened: DateTime.tryParse(j['opened'] as String? ?? ''),
-        rates: (j['rates'] as Map? ?? const {})
-            .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
-        benefits: [
-          for (final b in j['benefits'] as List? ?? const [])
-            Benefit.fromJson((b as Map).cast<String, dynamic>())
-        ],
-      );
+    id: j['id'] as String,
+    name: j['name'] as String,
+    fee: (j['fee'] as num).toDouble(),
+    opened: DateTime.tryParse(j['opened'] as String? ?? ''),
+    rates: (j['rates'] as Map? ?? const {}).map(
+      (k, v) => MapEntry(k as String, (v as num).toDouble()),
+    ),
+    benefits: [
+      for (final b in j['benefits'] as List? ?? const [])
+        Benefit.fromJson((b as Map).cast<String, dynamic>()),
+    ],
+  );
 }
 
 /// One benefit with what is left of it today.
 class Due {
   Due(this.card, this.benefit, DateTime now)
-      : window = card.window(benefit, now),
-        left = card.left(benefit, now),
-        daysLeft = card.window(benefit, now).daysLeft(now);
+    : window = card.window(benefit, now),
+      left = card.left(benefit, now),
+      daysLeft = card.window(benefit, now).daysLeft(now);
   final CreditCard card;
   final Benefit benefit;
   final Window window;
@@ -172,7 +174,7 @@ class Due {
 List<Due> dueList(List<CreditCard> cards, DateTime now) {
   final all = [
     for (final c in cards)
-      for (final b in c.benefits) Due(c, b, now)
+      for (final b in c.benefits) Due(c, b, now),
   ];
   all.sort((a, b) {
     if ((a.left > 0) != (b.left > 0)) return a.left > 0 ? -1 : 1;
@@ -193,13 +195,15 @@ Map<String, (CreditCard, double)> bestByCategory(List<CreditCard> cards) {
 
   final labels = <String, String>{
     for (final c in cards)
-      for (final k in c.rates.keys) k.toLowerCase(): k
+      for (final k in c.rates.keys) k.toLowerCase(): k,
   };
   return {
     for (final e in labels.entries)
-      e.value: cards.map((c) {
-        final r = rate(c, e.key);
-        return (c, r > 0 ? r : rate(c, 'everything'));
-      }).reduce((a, b) => b.$2 > a.$2 ? b : a)
+      e.value: cards
+          .map((c) {
+            final r = rate(c, e.key);
+            return (c, r > 0 ? r : rate(c, 'everything'));
+          })
+          .reduce((a, b) => b.$2 > a.$2 ? b : a),
   };
 }
