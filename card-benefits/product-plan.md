@@ -45,4 +45,11 @@ The market is crowded. CardPointers, MaxRewards and Kudos already recommend card
 - [ ] Check the app name for trademark conflicts ("Perkline" is a placeholder).
 
 ## State of the card data
-183 cards, 398 benefit entries. None were checked against issuer pages (those sites were blocked). 12 cards are marked unverified, 47 contain at least one value recalled from memory or unconfirmed, and about a quarter of benefits have an unknown reset rule. It is not every US card: thousands exist.
+Checked against issuer websites on 25 December 2026 (Amex, Chase, Capital One, Citi, Bank of America, Wells Fargo, U.S. Bank, Discover).
+
+- 183 cards, 501 benefit entries, 382 of them confirmed by a quote from an official page.
+- Annual fee confirmed for 125 cards. 99 cards have every entry confirmed.
+- 137 of the confirmed benefits do not state when they reset. The app needs that before it can remind correctly.
+- 33 cards from other issuers were not checked. Thousands of US cards exist; this is not all of them.
+- A matching quote shows the text is on the page. It does not guarantee the value was read correctly, so spot-check launch cards by hand.
+- Show users only entries marked `verified` in `data/cards.json`.
