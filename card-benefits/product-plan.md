@@ -9,22 +9,25 @@ The market is crowded. CardPointers, MaxRewards and Kudos already recommend card
 3. **Reminders that say what and where.** "Use your $10 dining credit here, with this card."
 4. **No bank login, no card numbers.** Location stays on the phone. (Others offer this too, so it supports the pitch but does not carry it.)
 5. **Keep-or-cancel report** before each annual fee posts.
-6. **Household sharing** under one subscription.
+6. **Household sharing** under one purchase.
 7. **Built for foldables:** list and detail side by side when unfolded.
 
-## Pricing to test
-| Tier | Price | Includes |
+## Pricing: buy once, no subscription
+| | Price | Includes |
 |---|---|---|
-| Free | $0 | 2 cards, manual tracking, basic reminders |
-| Plus | $4.99/month or $39.99/year, 7-day trial | All cards, location reminders, keep-or-cancel report, household |
-| Later: Sync | priced above Plus | Automatic detection through bank linking |
+| Free | $0 | 2 cards, manual tracking, deadline reminders |
+| Full app | $59.99 once (test $39.99 to $79.99) | All cards, location reminders, keep-or-cancel report, household sharing, app updates and new features |
 
-A paid-upfront app is the alternative, but a subscription fits better because the card data needs continuous upkeep.
+- Sold as a single in-app purchase (non-consumable), so people can try it free first. "Restore purchase" is required.
+- At a 15% store fee, $59.99 leaves about $51 per buyer, before tax.
+- That one payment must cover card-data upkeep for as long as the person uses the app, so income depends on new buyers. Keep running costs low: data as a downloaded file, everything else on the phone.
+- Say what "lifetime" means in the terms: updates for as long as the app is offered.
+- Bank linking costs money per user every month, so it is left out. Adding it later would need its own decision.
 
 ## Build order
-1. **Version 1:** pick cards from the catalog, track credits, deadline reminders, location reminders, which card to use, phone and unfolded layouts, subscription.
+1. **Version 1:** pick cards from the catalog, track credits, deadline reminders, location reminders, which card to use, phone and unfolded layouts, one-time purchase.
 2. **Version 1.1:** home screen widgets, household sharing, keep-or-cancel report.
-3. **Version 2:** bank linking, if users ask and will pay for it.
+3. **Version 2:** more cards and features. Bank linking only if its monthly cost can be covered.
 
 ## Technology
 - **Flutter** (one codebase for iOS and Android). Confirm early that it handles the foldable iPhone's screen changes and the Android hinge.
@@ -36,7 +39,7 @@ A paid-upfront app is the alternative, but a subscription fits better because th
 ## Before launch
 - [ ] Verify launch cards against issuer terms (start with the 30 to 50 most popular).
 - [ ] Register a company, then Apple and Google organization developer accounts.
-- [ ] Legal review: card names and art, privacy policy, subscription rules.
+- [ ] Legal review: card names and art, privacy policy, purchase terms.
 - [ ] Check the app name for trademark conflicts ("Perkline" is a placeholder).
 
 ## State of the card data
