@@ -3,6 +3,7 @@ import 'dart:ui' show DisplayFeatureType;
 import 'package:flutter/material.dart';
 
 import 'app_icon.dart';
+import 'card_tile.dart';
 import 'models.dart';
 import 'purchase.dart';
 import 'store.dart';
@@ -346,11 +347,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         margin: EdgeInsets.zero,
         child: ExpansionTile(
           shape: const Border(),
+          leading: CardTile(color: c.color),
           title: Text(c.name),
           subtitle: Text(
             'Fee ${money(c.fee)} · ${money(c.usedThisYear(store.now()))} used this year',
           ),
           children: [
+            CardTile(color: c.color, name: c.name, width: 260),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: ColorChoice(
+                value: c.color,
+                onChanged: (v) => store.setColor(c, v),
+              ),
+            ),
             for (final b in c.benefits)
               ListTile(
                 title: Text(b.name),
@@ -390,6 +400,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           children: [
             for (final c in widget.catalog)
               ListTile(
+                leading: CardTile(color: c.color),
                 title: Text(c.name),
                 subtitle: Text('Fee ${money(c.fee)} · made-up sample'),
                 enabled: !store.cards.any((x) => x.id == c.id),
@@ -617,6 +628,8 @@ class _DueTile extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
+                CardTile(color: due.card.color, width: 30),
+                const SizedBox(width: 8),
                 Expanded(child: Text(due.card.name)),
                 Text(
                   due.left <= 0 ? 'Used up' : daysText(due.daysLeft),
@@ -678,6 +691,11 @@ class _Detail extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(28),
       children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: CardTile(color: card.color, name: card.name, width: 220),
+        ),
+        const SizedBox(height: 16),
         Text('${card.name} · ${benefit.period.label}'),
         const SizedBox(height: 8),
         Text(

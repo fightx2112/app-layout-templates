@@ -74,6 +74,17 @@ void main() {
     expect(s.addCard(card('3')), isTrue);
   });
 
+  test('card color is saved', () async {
+    final s = await newStore();
+    s.addCard(card());
+    s.setColor(s.cards.single, 'gold');
+    final again = Store(
+      await SharedPreferences.getInstance(),
+      clock: () => now,
+    );
+    expect(again.cards.single.color, 'gold');
+  });
+
   test('extra themes need the unlock', () async {
     final s = await newStore();
     expect(s.theme, AppTheme.blackGold);

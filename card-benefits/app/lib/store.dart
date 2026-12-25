@@ -66,6 +66,11 @@ class Store extends ChangeNotifier {
     _save();
   }
 
+  void setColor(CreditCard c, String color) {
+    c.color = color;
+    _save();
+  }
+
   void addBenefit(CreditCard c, Benefit b) {
     c.benefits.add(b);
     _save();

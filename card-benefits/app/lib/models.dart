@@ -103,6 +103,7 @@ class CreditCard {
     required this.name,
     required this.fee,
     this.opened,
+    this.color = 'black',
     Map<String, double>? rates,
     List<Benefit>? benefits,
   }) : rates = rates ?? {},
@@ -111,6 +112,9 @@ class CreditCard {
   final String id;
   final String name;
   final double fee;
+
+  /// A key of `tileColors`.
+  String color;
 
   /// Card opening date, needed for benefits that reset on the anniversary.
   DateTime? opened;
@@ -138,6 +142,7 @@ class CreditCard {
     'name': name,
     'fee': fee,
     'opened': opened?.toIso8601String(),
+    'color': color,
     'rates': rates,
     'benefits': [for (final b in benefits) b.toJson()],
   };
@@ -147,6 +152,7 @@ class CreditCard {
     name: j['name'] as String,
     fee: (j['fee'] as num).toDouble(),
     opened: DateTime.tryParse(j['opened'] as String? ?? ''),
+    color: j['color'] as String? ?? 'black',
     rates: (j['rates'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k as String, (v as num).toDouble()),
     ),
