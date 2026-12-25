@@ -1,0 +1,8 @@
+#EXTM3U
+# Add channels you are licensed to watch, two lines each:
+# #EXTINF:-1 tvg-logo="https://example.com/logo.png" group-title="ข่าว",Channel name
+# https://example.com/live/index.m3u8
+#
+# Apple's public HLS example stream, to check that playback works:
+#EXTINF:-1 group-title="ทดสอบ",Apple test stream
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8
