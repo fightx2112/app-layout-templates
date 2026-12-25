@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Benefits</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Roboto, system-ui, sans-serif; background: #fafafa; color: #212121; }
+  header { background: #1565c0; color: #fff; padding: 12px 16px 0; position: sticky; top: 0; z-index: 1; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  nav button { background: none; border: 0; border-bottom: 3px solid transparent; color: #fff; padding: 10px 14px; font: inherit; cursor: pointer; }
+  nav button[aria-current="page"] { border-bottom-color: #fff; font-weight: 600; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  .box { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+  .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .muted { color: #666; font-size: 14px; }
+  .soon { color: #b71c1c; font-weight: 600; }
+  .split { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+  .list button { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+  .list button[aria-current="true"] { border-color: #1565c0; background: #e3f2fd; }
+  button, input, select { font: inherit; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; color: inherit; }
+  button { cursor: pointer; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: 12px; color: #555; gap: 2px; }
+  progress { width: 100%; }
+  h2 { font-size: 18px; margin: 8px 0; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Card Benefits</h1>
+  <nav>
+    <button data-view="use">To use</button>
+    <button data-view="cards">My cards</button>
+    <button data-view="best">Best card</button>
+  </nav>
+</header>
+<main id="main"></main>
+
+<script>
+'use strict';
+const KEY = 'card-benefits-v1';
+const PERIODS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 };
+const id = () => Math.random().toString(36).slice(2, 10);
+const benefit = (name, amount, period) => ({ id: id(), name, amount, period, used: {} });
+
+// Fictional cards: replace with your own terms.
+const sample = () => ({ sample: true, cards: [
+  { id: id(), name: 'Sample Travel Card', fee: 395,
+    benefits: [benefit('Travel credit', 300, 'annual'), benefit('Dining credit', 10, 'monthly')],
+    rates: { Travel: 5, Dining: 3, Everything: 1 } },
+  { id: id(), name: 'Sample Everyday Card', fee: 0,
+    benefits: [benefit('Streaming credit', 20, 'quarterly')],
+    rates: { Groceries: 4, Gas: 3, Everything: 1.5 } }
+]});
+
+let state = load();
+let view = 'use';
+let selected = null;
+
+function valid(s) {
+  const num = n => Number.isFinite(n) && n >= 0;
+  return !!s && Array.isArray(s.cards) && s.cards.every(c =>
+    c && typeof c.id === 'string' && typeof c.name === 'string' && num(c.fee) &&
+    c.rates && Object.values(c.rates).every(num) && Array.isArray(c.benefits) &&
+    c.benefits.every(b => b && typeof b.id === 'string' && typeof b.name === 'string' &&
+      num(b.amount) && Object.hasOwn(PERIODS, b.period) && b.used && Object.values(b.used).every(num)));
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) return s; } catch (e) {}
+  return sample();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { alert('Could not save in this browser. Export a backup to keep your changes.'); }
+}
+
+// Calendar periods; keys look like "2026-07" (first month of the period).
+function periodInfo(period, now = new Date()) {
+  const len = PERIODS[period];
+  const start = Math.floor(now.getMonth() / len) * len;
+  const end = new Date(now.getFullYear(), start + len, 0);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return {
+    key: now.getFullYear() + '-' + String(start + 1).padStart(2, '0') + '/' + len,
+    end, daysLeft: Math.round((end - today) / 864e5)
+  };
+}
+const usedNow = b => b.used[periodInfo(b.period).key] || 0;
+const usedThisYear = c => c.benefits.reduce((sum, b) => sum +
+  Object.entries(b.used).filter(([k]) => k.startsWith(new Date().getFullYear() + '-'))
+    .reduce((s, [, v]) => s + v, 0), 0);
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+const money = n => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+function benefitHtml(c, b, showCard) {
+  const p = periodInfo(b.period), used = usedNow(b), left = Math.max(b.amount - used, 0);
+  const when = p.daysLeft === 0 ? 'ends today' : p.daysLeft + (p.daysLeft === 1 ? ' day left' : ' days left');
+  return `<div class="box" data-card="${esc(c.id)}" data-benefit="${esc(b.id)}">
+    <div class="row">
+      <strong>${esc(b.name)}</strong>
+      <span>${money(left)} left of ${money(b.amount)}</span>
+    </div>
+    <progress max="${b.amount || 1}" value="${used}" aria-label="Used"></progress>
+    <div class="row">
+      <span class="muted">${showCard ? esc(c.name) + ' · ' : ''}${b.period} ·
+        <span class="${left && p.daysLeft <= 14 ? 'soon' : ''}">${when}</span></span>
+      <span>
+        ${left ? '<button data-act="log">Log use</button> <button data-act="all">Used it all</button>' : ''}
+        ${used ? '<button data-act="undo">Reset</button>' : ''}
+        ${showCard ? '' : '<button data-act="delb">Delete</button>'}
+      </span>
+    </div>
+  </div>`;
+}
+
+function useView() {
+  const rows = state.cards.flatMap(c => c.benefits.map(b => ({ c, b,
+    left: Math.max(b.amount - usedNow(b), 0), days: periodInfo(b.period).daysLeft })));
+  const open = rows.filter(r => r.left).sort((x, y) => x.days - y.days || y.left - x.left);
+  const done = rows.filter(r => !r.left);
+  const total = open.reduce((s, r) => s + r.left, 0);
+  return `<h2>${money(total)} still unused</h2>` +
+    (open.map(r => benefitHtml(r.c, r.b, true)).join('') || '<p>Nothing left to use right now.</p>') +
+    (done.length ? '<h2>Used up</h2>' + done.map(r => benefitHtml(r.c, r.b, true)).join('') : '');
+}
+
+function cardsView() {
+  const card = state.cards.find(c => c.id === selected) || state.cards[0];
+  selected = card && card.id;
+  const list = state.cards.map(c =>
+    `<button data-act="select" data-card="${esc(c.id)}" aria-current="${c.id === selected}">${esc(c.name)}</button>`).join('');
+  let detail = '<p>Add a card to start.</p>';
+  if (card) {
+    const value = usedThisYear(card), net = value - card.fee;
+    detail = `<div class="box" data-card="${esc(card.id)}">
+        <div class="row"><h2>${esc(card.name)}</h2><button data-act="delc">Delete card</button></div>
+        <div>Annual fee ${money(card.fee)} · Used this year ${money(value)} ·
+          <strong>Net ${net < 0 ? '−' : '+'}${money(Math.abs(net))}</strong></div>
+        <div class="muted">Rewards: ${Object.entries(card.rates).map(([k, v]) => esc(k) + ' ' + v + '×').join(', ') || 'none yet'}</div>
+      </div>
+      ${card.benefits.map(b => benefitHtml(card, b, false)).join('')}
+      <div class="box"><strong>Add a benefit</strong>
+        <form data-form="benefit">
+          <label>Name<input name="name" required></label>
+          <label>Amount ($)<input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Resets<select name="period">${Object.keys(PERIODS).map(p => `<option>${p}</option>`).join('')}</select></label>
+          <button>Add</button>
+        </form>
+      </div>
+      <div class="box"><strong>Set a reward rate</strong>
+        <form data-form="rate">
+          <label>Category<input name="category" required placeholder="Dining"></label>
+          <label>Rate (×)<input name="rate" type="number" min="0" step="0.1" required></label>
+          <button>Save</button>
+        </form>
+      </div>`;
+  }
+  return `<div class="split"><div class="list">${list}
+      <div class="box"><form data-form="card">
+        <label>Card name<input name="name" required></label>
+        <label>Annual fee ($)<input name="fee" type="number" min="0" step="0.01" value="0" required></label>
+        <button>Add card</button>
+      </form></div>
+      <button data-act="export">Export backup</button>
+      <label>Import backup<input type="file" accept=".json" data-import></label>
+    </div><div>${detail}</div></div>`;
+}
+
+function bestView() {
+  const cats = new Map();
+  state.cards.forEach(c => Object.keys(c.rates).forEach(k => cats.set(k.toLowerCase(), k)));
+  const rate = (c, key, fallback) => {
+    const hit = Object.entries(c.rates).find(([k]) => k.toLowerCase() === key);
+    return hit ? hit[1] : fallback;
+  };
+  return '<h2>Which card to use</h2>' + ([...cats].map(([key, label]) => {
+    const best = state.cards.map(c => ({ c, r: rate(c, key, rate(c, 'everything', 0)) }))
+      .sort((a, b) => b.r - a.r)[0];
+    return `<div class="box row"><strong>${esc(label)}</strong><span>${esc(best.c.name)} · ${best.r}×</span></div>`;
+  }).join('') || '<p>Add reward rates to your cards first.</p>') +
+    '<p class="muted">Compares multipliers only, not what each point is worth.</p>';
+}
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b =>
+    b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
+  const note = state.sample ? `<div class="box row"><span>These are made-up sample cards.</span>
+    <button data-act="clear">Remove samples</button></div>` : '';
+  document.getElementById('main').innerHTML = note + { use: useView, cards: cardsView, best: bestView }[view]();
+}
+
+document.querySelector('nav').addEventListener('click', e => {
+  if (e.target.dataset.view) { view = e.target.dataset.view; render(); }
+});
+
+const main = document.getElementById('main');
+main.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const holder = btn.closest('[data-card]');
+  const card = holder && state.cards.find(c => c.id === holder.dataset.card);
+  const b = card && holder.dataset.benefit && card.benefits.find(x => x.id === holder.dataset.benefit);
+  if (act === 'select') { selected = card.id; return render(); }
+  if (act === 'export') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = 'card-benefits.json';
+    a.click();
+    return URL.revokeObjectURL(a.href);
+  }
+  if (act === 'clear') { if (!confirm('Remove all sample cards and anything you added?')) return; state = { cards: [] }; view = 'cards'; }
+  if (act === 'all') b.used[periodInfo(b.period).key] = b.amount;
+  if (act === 'undo') delete b.used[periodInfo(b.period).key];
+  if (act === 'log') {
+    const n = Number(prompt('Amount used ($)'));
+    if (!(n > 0 && n < Infinity)) return;
+    b.used[periodInfo(b.period).key] = Math.min(usedNow(b) + n, b.amount);
+  }
+  if (act === 'delb') { if (!confirm('Delete this benefit?')) return; card.benefits = card.benefits.filter(x => x !== b); }
+  if (act === 'delc') { if (!confirm('Delete this card and its history?')) return; state.cards = state.cards.filter(x => x !== card); }
+  save(); render();
+});
+
+main.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const kind = e.target.dataset.form;
+  const card = state.cards.find(c => c.id === selected);
+  const text = (f.name || f.category || '').trim();
+  if (!text) return;
+  if (kind === 'card') {
+    const c = { id: id(), name: text, fee: Number(f.fee), benefits: [], rates: {} };
+    state.cards.push(c); selected = c.id;
+  }
+  if (kind === 'benefit') card.benefits.push(benefit(text, Number(f.amount), f.period));
+  if (kind === 'rate') {
+    const old = Object.keys(card.rates).find(k => k.toLowerCase() === text.toLowerCase());
+    card.rates = Object.fromEntries([...Object.entries(card.rates).filter(([k]) => k !== old), [text, Number(f.rate)]]);
+  }
+  save(); render();
+});
+
+main.addEventListener('change', async e => {
+  if (!e.target.matches('[data-import]') || !e.target.files[0]) return;
+  try {
+    const s = JSON.parse(await e.target.files[0].text());
+    if (!valid(s)) throw new Error();
+    if (!confirm('Replace your current cards with this backup?')) return;
+    state = s; selected = null; save(); render();
+  } catch (err) { alert('That file is not a Card Benefits backup.'); }
+});
+
+render();
+</script>
+</body>
+</html>
