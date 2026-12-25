@@ -16,10 +16,12 @@ The market is crowded. CardPointers, MaxRewards and Kudos already recommend card
 | | Price | Includes |
 |---|---|---|
 | Free | $0 | 2 cards, manual tracking, deadline reminders |
-| Full app | $59.99 once (test $39.99 to $79.99) | All cards, location reminders, keep-or-cancel report, household sharing, app updates and new features |
+| Full app | $14.99 once (introductory launch price) | All cards, location reminders, keep-or-cancel report, household sharing, app updates and new features |
 
 - Sold as a single in-app purchase (non-consumable), so people can try it free first. "Restore purchase" is required.
-- At a 15% store fee, $59.99 leaves about $51 per buyer, before tax.
+- At a 15% store fee, $14.99 leaves about $12.74 per buyer, before tax.
+- Early buyers keep what they paid for if the price for new buyers goes up later.
+- Verify card data in-house at first: a $199/month data service (unconfirmed vendor price) would need about 188 sales a year.
 - That one payment must cover card-data upkeep for as long as the person uses the app, so income depends on new buyers. Keep running costs low: data as a downloaded file, everything else on the phone.
 - Say what "lifetime" means in the terms: updates for as long as the app is offered.
 - Bank linking costs money per user every month, so it is left out. Adding it later would need its own decision.
