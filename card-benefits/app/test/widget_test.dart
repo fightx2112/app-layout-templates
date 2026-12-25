@@ -1,0 +1,106 @@
+import 'dart:ui';
+
+import 'package:card_benefits/main.dart';
+import 'package:card_benefits/models.dart';
+import 'package:card_benefits/purchase.dart';
+import 'package:card_benefits/reminders.dart';
+import 'package:card_benefits/store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final now = DateTime(2026, 12, 25);
+
+CreditCard card([String id = 'a']) => CreditCard(id: id, name: 'Card $id', fee: 95, rates: {
+      'Everything': 1
+    }, benefits: [
+      Benefit(id: 'b', name: 'Travel credit', amount: 300, period: Period.annual)
+    ]);
+
+Future<Store> newStore() async {
+  SharedPreferences.setMockInitialValues({});
+  return Store(await SharedPreferences.getInstance(), clock: () => now);
+}
+
+void main() {
+  test('calendar windows', () {
+    expect(windowFor(Period.monthly, now).daysLeft(now), 6);
+    expect(windowFor(Period.quarterly, now).key, '2026-10-01');
+    expect(windowFor(Period.semiannual, now).key, '2026-07-01');
+    expect(windowFor(Period.annual, DateTime(2027, 1, 1)).key, '2027-01-01');
+  });
+
+  test('card anniversary windows', () {
+    final w = windowFor(Period.annual, now, anniversary: DateTime(2020, 3, 15));
+    expect(w.key, '2026-03-15');
+    expect(w.lastDay, day(2027, 3, 14));
+    // Opened on the 31st: short months end on their last day.
+    final m = windowFor(Period.monthly, DateTime(2027, 2, 28),
+        anniversary: DateTime(2026, 1, 31));
+    expect(m.key, '2027-02-28');
+    expect(m.lastDay, day(2027, 3, 30));
+  });
+
+  test('usage is capped and survives a reload', () async {
+    final s = await newStore();
+    s.addCard(card());
+    final c = s.cards.single, b = c.benefits.single;
+    s.logUse(c, b, 100);
+    s.logUse(c, b, 500);
+    expect(c.used(b, now), 300);
+    final again = Store(await SharedPreferences.getInstance(), clock: () => now);
+    expect(again.cards.single.benefits.single.used.values.single, 300);
+  });
+
+  test('free version holds two cards', () async {
+    final s = await newStore();
+    expect(s.addCard(card('1')), isTrue);
+    expect(s.addCard(card('2')), isTrue);
+    expect(s.addCard(card('3')), isFalse);
+    s.unlock();
+    expect(s.addCard(card('3')), isTrue);
+  });
+
+  test('reminders: a week and a day before, none once used', () {
+    final c = card();
+    final early = planReminders([c], DateTime(2026, 12, 1));
+    expect(early.map((r) => r.date), [day(2026, 12, 24), day(2026, 12, 30)]);
+    c.benefits.single.used['2026-01-01'] = 300;
+    expect(planReminders([c], DateTime(2026, 12, 1)), isEmpty);
+  });
+
+  for (final (name, size, hinge) in [
+    ('phone', const Size(390, 844), null),
+    ('unfolded', const Size(900, 700), null),
+    ('unfolded with hinge', const Size(900, 700), const Rect.fromLTWH(440, 0, 20, 700)),
+  ]) {
+    testWidgets('layout: $name', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      if (hinge != null) {
+        tester.view.displayFeatures = [
+          DisplayFeature(bounds: hinge, type: DisplayFeatureType.hinge, state: DisplayFeatureState.postureFlat)
+        ];
+      }
+      addTearDown(tester.view.reset);
+      final store = await newStore();
+      store.addCard(card());
+      await tester.pumpWidget(App(store: store, purchases: Purchases(store), catalog: const []));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final wide = size.width >= 600;
+      expect(find.byType(NavigationRail), wide ? findsOneWidget : findsNothing);
+      expect(find.text('Log a purchase'), wide ? findsOneWidget : findsNothing);
+      if (hinge != null) {
+        expect(tester.getTopLeft(find.text('Log a purchase')).dx, greaterThan(hinge.right));
+      }
+      if (!wide) {
+        await tester.tap(find.text('Travel credit'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Mark all used'));
+      await tester.pumpAndSettle();
+      expect(store.cards.single.used(store.cards.single.benefits.single, now), 300);
+    });
+  }
+}

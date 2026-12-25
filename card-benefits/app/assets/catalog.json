@@ -1,0 +1,8 @@
+[
+ {"id":"sample-travel","name":"Sample Travel Card","fee":395,"rates":{"Travel":5,"Dining":3,"Everything":1},
+  "benefits":[
+   {"id":"travel","name":"Travel credit","amount":300,"period":"annual","where":["Flights and seat fees","Hotels","Trains, rideshare and parking"]},
+   {"id":"dining","name":"Dining credit","amount":10,"period":"monthly","where":["Participating restaurants"]}]},
+ {"id":"sample-everyday","name":"Sample Everyday Card","fee":0,"rates":{"Groceries":4,"Gas":3,"Everything":1.5},
+  "benefits":[{"id":"stream","name":"Streaming credit","amount":20,"period":"quarterly","where":["Streaming services"]}]}
+]

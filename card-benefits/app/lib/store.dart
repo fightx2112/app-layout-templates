@@ -1,0 +1,78 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'models.dart';
+
+const freeCardLimit = 2;
+
+/// The user's cards, kept on the device only.
+class Store extends ChangeNotifier {
+  Store(this._prefs, {DateTime Function()? clock}) : now = clock ?? DateTime.now {
+    try {
+      final raw = _prefs.getString(_key);
+      if (raw != null) {
+        cards = [
+          for (final c in jsonDecode(raw) as List)
+            CreditCard.fromJson((c as Map).cast<String, dynamic>())
+        ];
+      }
+    } catch (e) {
+      // Keep the unreadable data aside rather than overwrite it.
+      _prefs.setString('$_key-unreadable', _prefs.getString(_key)!);
+    }
+    unlocked = _prefs.getBool(_unlockKey) ?? false;
+  }
+
+  static const _key = 'cards-v1';
+  static const _unlockKey = 'unlocked';
+
+  final SharedPreferences _prefs;
+  final DateTime Function() now;
+  List<CreditCard> cards = [];
+  bool unlocked = false;
+
+  bool get canAddCard => unlocked || cards.length < freeCardLimit;
+
+  bool addCard(CreditCard c) {
+    if (!canAddCard) return false;
+    cards.add(c);
+    _save();
+    return true;
+  }
+
+  void removeCard(CreditCard c) {
+    cards.remove(c);
+    _save();
+  }
+
+  void addBenefit(CreditCard c, Benefit b) {
+    c.benefits.add(b);
+    _save();
+  }
+
+  /// Adds [amount] to the current window, never past the benefit's value.
+  void logUse(CreditCard c, Benefit b, double amount) {
+    if (!(amount > 0)) return;
+    final total = c.used(b, now()) + amount;
+    b.used[c.window(b, now()).key] = total > b.amount ? b.amount : total;
+    _save();
+  }
+
+  void resetUse(CreditCard c, Benefit b) {
+    b.used.remove(c.window(b, now()).key);
+    _save();
+  }
+
+  void unlock() {
+    unlocked = true;
+    _prefs.setBool(_unlockKey, true);
+    notifyListeners();
+  }
+
+  void _save() {
+    _prefs.setString(_key, jsonEncode([for (final c in cards) c.toJson()]));
+    notifyListeners();
+  }
+}

@@ -1,0 +1,48 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'models.dart';
+import 'purchase.dart';
+import 'reminders.dart';
+import 'screens.dart';
+import 'store.dart';
+import 'theme.dart';
+
+Future<List<CreditCard>> loadCatalog() async => [
+      for (final c
+          in jsonDecode(await rootBundle.loadString('assets/catalog.json'))
+              as List)
+        CreditCard.fromJson((c as Map).cast<String, dynamic>())
+    ];
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = Store(await SharedPreferences.getInstance());
+  final purchases = Purchases(store)..start();
+  final reminders = Reminders();
+  store.addListener(() => reminders.sync(store.cards, store.now()));
+  reminders.sync(store.cards, store.now());
+  runApp(App(store: store, purchases: purchases, catalog: await loadCatalog()));
+}
+
+class App extends StatelessWidget {
+  const App(
+      {super.key,
+      required this.store,
+      required this.purchases,
+      required this.catalog});
+  final Store store;
+  final Purchases purchases;
+  final List<CreditCard> catalog;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Card Benefits',
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(),
+        home: HomeShell(store: store, purchases: purchases, catalog: catalog),
+      );
+}
