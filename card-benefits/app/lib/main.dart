@@ -30,6 +30,8 @@ Future<void> main() async {
   final latest = await loadLatest(prefs);
   // Before any screen holds a card, so none is left showing an old copy.
   store.applyCatalog(latest.cards);
+  // For trying paid features on your own phone. Never pass it to a release.
+  if (const bool.fromEnvironment('TEST_UNLOCK')) store.unlock();
   runApp(App(store: store, purchases: purchases, catalog: latest.cards));
   // Picked up at the next start.
   unawaited(refreshCatalog(prefs, latest.version));

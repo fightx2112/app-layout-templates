@@ -11,6 +11,11 @@ Not built yet: live nearby places, arrival alerts, household sharing, keep-or-ca
 widgets, editing a benefit. The catalog holds 31 real cards with reward rates and the credits listed in
 `../tools/credits.py`; rebuild with `python3 tools/build_suggestions.py`.
 
+## Trying it on your own phone
+`flutter run --release --dart-define=TEST_UNLOCK=true` opens the paid features
+without a purchase. The unlock stays until the app is deleted. Never use this
+flag for a store build.
+
 ## Updating cards without an app release
 1. Change the data or `../tools/credits.py`, set `CHECKED` in the build script,
    and run it. The version number rises by itself.
