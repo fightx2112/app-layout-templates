@@ -9,6 +9,7 @@ import 'purchase.dart';
 import 'reminders.dart';
 import 'screens.dart';
 import 'store.dart';
+import 'welcome.dart';
 
 Future<List<CreditCard>> loadCatalog() async => [
   for (final c
@@ -44,7 +45,9 @@ class App extends StatelessWidget {
       title: 'Credvo',
       debugShowCheckedModeBanner: false,
       theme: store.theme.data,
-      home: HomeShell(store: store, purchases: purchases, catalog: catalog),
+      home: store.welcomed
+          ? HomeShell(store: store, purchases: purchases, catalog: catalog)
+          : Welcome(onStart: store.finishWelcome),
     ),
   );
 }

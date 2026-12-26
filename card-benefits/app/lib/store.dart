@@ -55,6 +55,15 @@ class Store extends ChangeNotifier {
     return true;
   }
 
+  /// Whether to skip the welcome page: it was seen, or cards already exist.
+  bool get welcomed =>
+      cards.isNotEmpty || (_prefs.getBool('welcomed') ?? false);
+
+  void finishWelcome() {
+    _prefs.setBool('welcomed', true);
+    notifyListeners();
+  }
+
   /// Monthly spending the user entered, used only for card suggestions.
   Map<String, double> get spend {
     try {

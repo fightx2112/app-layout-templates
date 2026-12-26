@@ -3,7 +3,7 @@
     flutter test
     flutter run
 
-Working: manual card and benefit tracking, deadline reminders, best card,
+Working: a first-start welcome page, manual card and benefit tracking, deadline reminders, best card,
 a Nearby tab (sample places only; do not ship until a live source replaces
 `SamplePlaces`), phone and unfolded layouts, themes and app icons (paid), confetti (benefit used up, card added), a monthly challenge and streaks (paid), suggestions for new cards, one-time unlock (`full_unlock`, non-consumable).
 

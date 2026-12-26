@@ -26,8 +26,8 @@ CreditCard card([String id = 'a']) => CreditCard(
   ],
 );
 
-Future<Store> newStore() async {
-  SharedPreferences.setMockInitialValues({});
+Future<Store> newStore({bool welcomed = true}) async {
+  SharedPreferences.setMockInitialValues({'welcomed': welcomed});
   return Store(await SharedPreferences.getInstance(), clock: () => now);
 }
 
@@ -241,6 +241,26 @@ void main() {
     expect(find.text('Card added!'), findsNothing);
     expect(store.cards, hasLength(1));
   });
+
+  for (final size in const [Size(320, 568), Size(900, 700)]) {
+    testWidgets('welcome page shows once at ${size.width}', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final store = await newStore(welcomed: false);
+      await tester.pumpWidget(
+        App(store: store, purchases: Purchases(store), catalog: const []),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Get started'), 100);
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome to Credvo'), findsNothing);
+      expect(find.text('Add your first card'), findsOneWidget);
+      expect(Store(await SharedPreferences.getInstance()).welcomed, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('card color is saved', () async {
     final s = await newStore();
