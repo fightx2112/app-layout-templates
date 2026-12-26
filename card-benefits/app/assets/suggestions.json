@@ -1,0 +1,543 @@
+{
+ "checked": "2026-12-25",
+ "cards": [
+  {
+   "issuer": "American Express",
+   "name": "The Platinum Card",
+   "fee": 895,
+   "rates": {
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.americanexpress.com/us/credit-cards/card/platinum/"
+  },
+  {
+   "issuer": "American Express",
+   "name": "Gold Card",
+   "fee": 325,
+   "rates": {
+    "dining": {
+     "rate": 4,
+     "cap": 50000.0,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 4,
+     "cap": 25000.0,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.americanexpress.com/us/credit-cards/card/gold-card/"
+  },
+  {
+   "issuer": "American Express",
+   "name": "Blue Cash Everyday",
+   "fee": 0,
+   "rates": {
+    "groceries": {
+     "rate": 3,
+     "cap": 6000.0,
+     "limits": false
+    },
+    "gas": {
+     "rate": 3,
+     "cap": 6000.0,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-everyday/"
+  },
+  {
+   "issuer": "American Express",
+   "name": "Blue Cash Preferred",
+   "fee": 95,
+   "rates": {
+    "groceries": {
+     "rate": 6,
+     "cap": 6000.0,
+     "limits": false
+    },
+    "gas": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/"
+  },
+  {
+   "issuer": "Chase",
+   "name": "Sapphire Reserve",
+   "fee": 795,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve"
+  },
+  {
+   "issuer": "Chase",
+   "name": "Sapphire Preferred",
+   "fee": 95,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "gas": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "travel": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred"
+  },
+  {
+   "issuer": "Chase",
+   "name": "Freedom Flex",
+   "fee": 0,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex"
+  },
+  {
+   "issuer": "Chase",
+   "name": "Freedom Unlimited",
+   "fee": 0,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited"
+  },
+  {
+   "issuer": "Chase",
+   "name": "Freedom Rise",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/rise"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Venture X",
+   "fee": 395,
+   "rates": {
+    "other": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/venture-x/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Venture",
+   "fee": 95,
+   "rates": {
+    "other": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/venture/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "VentureOne",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.25,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/ventureone/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Savor (incl. Savor for Good Credit)",
+   "fee": 0,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/savor/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Quicksilver",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/quicksilver/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "QuicksilverOne",
+   "fee": 39,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/quicksilverone/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Savor Student",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/savor-student/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Quicksilver Student",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/quicksilver-student/"
+  },
+  {
+   "issuer": "Capital One",
+   "name": "Quicksilver Secured",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.capitalone.com/credit-cards/quicksilver-secured/"
+  },
+  {
+   "issuer": "Citi",
+   "name": "Strata Elite",
+   "fee": 595,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.citi.com/credit-cards/citi-strata-elite-credit-card"
+  },
+  {
+   "issuer": "Citi",
+   "name": "Strata Premier",
+   "fee": 95,
+   "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "gas": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.citi.com/credit-cards/citi-strata-premier-credit-card"
+  },
+  {
+   "issuer": "Citi",
+   "name": "Strata",
+   "fee": 0,
+   "rates": {
+    "groceries": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "gas": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "dining": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.citi.com/credit-cards/citi-strata-credit-card"
+  },
+  {
+   "issuer": "Citi",
+   "name": "Double Cash",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.citi.com/credit-cards/citi-double-cash-credit-card"
+  },
+  {
+   "issuer": "Wells Fargo",
+   "name": "Autograph Journey",
+   "fee": 95,
+   "rates": {
+    "travel": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.wellsfargo.com/autograph-journey-visa-credit-card/?sub_channel=WEB&vendor_code=WF"
+  },
+  {
+   "issuer": "Wells Fargo",
+   "name": "Autograph",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/?sub_channel=WEB&vendor_code=WF"
+  },
+  {
+   "issuer": "Wells Fargo",
+   "name": "Active Cash",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://creditcards.wellsfargo.com/active-cash-credit-card/?sub_channel=WEB&vendor_code=WF"
+  },
+  {
+   "issuer": "U.S. Bank",
+   "name": "Cash+",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html"
+  },
+  {
+   "issuer": "U.S. Bank",
+   "name": "Altitude Go",
+   "fee": 0,
+   "rates": {
+    "dining": {
+     "rate": 4,
+     "cap": 8000.0,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "gas": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html"
+  },
+  {
+   "issuer": "U.S. Bank",
+   "name": "Altitude Connect",
+   "fee": 0,
+   "rates": {
+    "dining": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 2,
+     "cap": null,
+     "limits": false
+    },
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.usbank.com/credit-cards/altitude-connect-visa-signature-credit-card.html"
+  },
+  {
+   "issuer": "U.S. Bank",
+   "name": "Smartly Visa Signature",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 2,
+     "cap": null,
+     "limits": true
+    }
+   },
+   "url": "https://www.usbank.com/credit-cards/bank-smartly-visa-signature-credit-card.html"
+  },
+  {
+   "issuer": "Discover",
+   "name": "Discover it Cash Back",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.discover.com/credit-cards/cash-back/it-card/"
+  },
+  {
+   "issuer": "Discover",
+   "name": "Discover it Miles",
+   "fee": 0,
+   "rates": {
+    "other": {
+     "rate": 1.5,
+     "cap": null,
+     "limits": false
+    }
+   },
+   "url": "https://www.discover.com/credit-cards/travel/"
+  }
+ ]
+}

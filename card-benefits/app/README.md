@@ -4,7 +4,7 @@
     flutter run
 
 Working: manual card and benefit tracking, deadline reminders, best card,
-phone and unfolded layouts, themes and app icons (paid), one-time unlock (`full_unlock`, non-consumable).
+phone and unfolded layouts, themes and app icons (paid), suggestions for new cards, one-time unlock (`full_unlock`, non-consumable).
 
 Not built yet: location reminders, household sharing, keep-or-cancel report,
 widgets, editing a benefit. The catalog holds made-up sample cards only.

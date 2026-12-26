@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Builds app/assets/suggestions.json from the checked card data.
+
+Only rates that apply to everyday spending are kept. Travel-portal, brand,
+rotating, chosen and introductory rates are left out, so estimates run low.
+"""
+import json, pathlib, re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+D, G, F, T, O = 'dining', 'groceries', 'gas', 'travel', 'other'
+
+# Exact category names (lower case) and the spending they cover.
+CATEGORIES = {
+    'dining': [D], 'restaurants': [D], 'restaurants worldwide': [D],
+    'dining, takeout, delivery': [D],
+    'u.s. supermarkets': [G], 'grocery stores': [G], 'supermarkets': [G], 'grocery': [G],
+    'gas': [F], 'gas stations': [F], 'u.s. gas stations': [F], 'gas and ev charging': [F],
+    'other travel': [T],
+    'everything else': [O], 'everything': [O], 'other': [O], 'all other': [O],
+    'all other purchases': [O], 'all purchases': [O],
+    'grocery and dining': [G, D], 'dining and grocery': [D, G],
+    'grocery and restaurants': [G, D], 'grocery stores and restaurants': [G, D],
+    'restaurants worldwide and u.s. supermarkets': [D, G],
+    'gas stations and grocery stores': [F, G], 'gas stations and restaurants': [F, D],
+    'grocery, gas, dining': [G, F, D], 'dining, gas, grocery': [D, F, G],
+    'gas, grocery, dining': [F, G, D], 'u.s. restaurants, supermarkets, gas': [D, G, F],
+    'gas, restaurants, transit': [F, D], 'grocery, dining, takeout': [G, D],
+    'dining, groceries, streaming': [D, G], 'grocery, gas/ev, streaming': [G, F],
+    'dining and all other travel': [D, T], 'restaurants and eligible travel': [D, T],
+    'other travel and restaurants': [T, D],
+}
+# Points from these programs are not worth about a cent each.
+OTHER_CURRENCY = re.compile(
+    r'hilton|marriott|bonvoy|ihg|hyatt|wyndham|choice|delta|united|southwest|'
+    r'aadvantage|american airlines|aer lingus|british|iberia|aeroplan|atmos|'
+    r'jetblue|frontier|alaska|disney', re.I)
+# Rewards mostly spendable at one company, or cards that need a membership.
+STORE_CARD = re.compile(
+    r"williams|t-mobile|bj's|best buy|kohl|macy|saks|wayfair|tractor|cabela|bass pro|"
+    r"rei co|\brei\b|amazon|costco|sam's|gap|target|home depot|at&t|meijer|exxon|shop your way|prime visa|doordash|instacart", re.I)
+# Rates that depend on something the app cannot know.
+CONDITIONAL = re.compile(
+    r'first year|first 12 months|introductory|preferred rewards|relationship|'
+    r'with prime|membership required|autopay|direct deposit', re.I)
+
+def yearly_cap(note):
+    """The yearly spending limit in a note, if it states one plainly."""
+    m = re.search(r'\$([\d,]+)(k?)[^.;]*?(?:per|each|a|/)\s*(calendar year|year|quarter|month)', note, re.I)
+    if not m:
+        return None
+    value = float(m[1].replace(',', '')) * (1000 if m[2] else 1)
+    return value * {'quarter': 4, 'month': 12}.get(m[3].lower(), 1)
+
+out = []
+for c in json.loads((ROOT / 'data/cards.json').read_text()):
+    if not (c['type'] == 'personal' and c['annual_fee_verified']
+            and c.get('card_status') == 'open'
+            and isinstance(c['annual_fee'], (int, float))):
+        continue
+    if OTHER_CURRENCY.search(c['card']) or STORE_CARD.search(c['card']):
+        continue
+    rates = {}
+    for r in c['rewards']:
+        note = r.get('cap_or_notes') or ''
+        keys = CATEGORIES.get(str(r.get('category', '')).strip().lower())
+        rate = r.get('rate')
+        if not (r.get('verified') and keys and isinstance(rate, (int, float))):
+            continue
+        if CONDITIONAL.search(note):
+            continue
+        cap = yearly_cap(note)
+        for k in keys:
+            if k not in rates or rate > rates[k]['rate']:
+                rates[k] = {'rate': rate, 'cap': cap,
+                            'limits': cap is None and bool(re.search(r'up to|cap|limit|\$\d', note, re.I))}
+    # Without a base rate the estimate would be badly wrong.
+    if O not in rates:
+        continue
+    out.append({'issuer': c['issuer'], 'name': c['card'], 'fee': c['annual_fee'], 'rates': rates,
+                'url': c.get('official_url')})
+
+(ROOT / 'app/assets/suggestions.json').write_text(
+    json.dumps({'checked': '2026-12-25', 'cards': out}, indent=1) + '\n')
+print(len(out), 'cards')

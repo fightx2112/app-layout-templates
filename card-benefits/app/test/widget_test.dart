@@ -6,6 +6,7 @@ import 'package:card_benefits/purchase.dart';
 import 'package:card_benefits/reminders.dart';
 import 'package:card_benefits/screens.dart';
 import 'package:card_benefits/store.dart';
+import 'package:card_benefits/suggest.dart';
 import 'package:card_benefits/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -72,6 +73,47 @@ void main() {
     expect(s.addCard(card('3')), isFalse);
     s.unlock();
     expect(s.addCard(card('3')), isTrue);
+  });
+
+  test('suggestions count caps, fees and the cards already held', () {
+    final capped = Offer('Bank', 'Capped', 95, {
+      'groceries': const Rate(6, cap: 6000),
+      'other': const Rate(1),
+    });
+    final flat = Offer('Bank', 'Flat', 0, {'other': const Rate(2)});
+    // 12,000 a year on groceries: 360 up to the cap, then 60, less the fee.
+    final first = suggest([flat, capped], [], {'groceries': 1000});
+    expect(first.map((s) => (s.$1.name, s.$2.round())), [
+      ('Capped', 325),
+      ('Flat', 240),
+    ]);
+    // A 2% card already held leaves only the capped card ahead.
+    final held = CreditCard(
+      id: 'x',
+      name: 'Flat',
+      fee: 0,
+      rates: {'Everything': 2},
+    );
+    final more = suggest([flat, capped], [held], {'groceries': 1000});
+    expect(more.single.$2.round(), 85); // (420 - 240) - 95
+  });
+
+  testWidgets('suggestions appear once spending is entered', (tester) async {
+    final store = await newStore();
+    await tester.pumpWidget(MaterialApp(home: SuggestScreen(store)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('groceries')), '600');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('more a year').first,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(store.spend['groceries'], 600);
+    expect(tester.takeException(), isNull);
   });
 
   test('card color is saved', () async {

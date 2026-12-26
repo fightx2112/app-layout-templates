@@ -7,6 +7,7 @@ import 'card_tile.dart';
 import 'models.dart';
 import 'purchase.dart';
 import 'store.dart';
+import 'suggest.dart';
 import 'theme.dart';
 
 /// At this width there is room for a list and a detail side by side.
@@ -549,6 +550,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final best = bestByCategory(store.cards);
     return _page([
       _title('Which card to use'),
+      FilledButton.icon(
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => SuggestScreen(store))),
+        icon: const Icon(Icons.auto_awesome_outlined),
+        label: const Text('Find a card that earns more'),
+      ),
       if (best.isEmpty) const Text('Add a card with reward rates first.'),
       for (final e in best.entries)
         Card(

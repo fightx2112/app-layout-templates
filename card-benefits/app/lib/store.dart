@@ -52,6 +52,19 @@ class Store extends ChangeNotifier {
     return true;
   }
 
+  /// Monthly spending the user entered, used only for card suggestions.
+  Map<String, double> get spend {
+    try {
+      final raw = jsonDecode(_prefs.getString('spend') ?? '{}') as Map;
+      return raw.map((k, v) => MapEntry(k as String, (v as num).toDouble()));
+    } catch (e) {
+      return {};
+    }
+  }
+
+  void setSpend(Map<String, double> monthly) =>
+      _prefs.setString('spend', jsonEncode(monthly));
+
   bool get canAddCard => unlocked || cards.length < freeCardLimit;
 
   bool addCard(CreditCard c) {
