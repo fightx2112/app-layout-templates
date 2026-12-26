@@ -6,6 +6,7 @@ import 'app_icon.dart';
 import 'card_tile.dart';
 import 'celebrate.dart';
 import 'models.dart';
+import 'nav_dock.dart';
 import 'nearby.dart';
 import 'nearby_view.dart';
 import 'purchase.dart';
@@ -23,11 +24,15 @@ String money(double v) =>
 String daysText(int d) =>
     d == 0 ? 'Ends today' : '$d ${d == 1 ? 'day' : 'days'} left';
 
-const _destinations = [
-  (Icons.timer_outlined, 'To use'),
-  (Icons.near_me_outlined, 'Nearby'),
-  (Icons.credit_card, 'Cards'),
-  (Icons.star_outline, 'Best card'),
+const List<NavItem> _destinations = [
+  (icon: Icons.timer_outlined, active: Icons.timer, label: 'To use'),
+  (icon: Icons.near_me_outlined, active: Icons.near_me, label: 'Nearby'),
+  (icon: Icons.style_outlined, active: Icons.style, label: 'Cards'),
+  (
+    icon: Icons.star_outline_rounded,
+    active: Icons.star_rounded,
+    label: 'Best card',
+  ),
 ];
 
 class HomeShell extends StatefulWidget {
@@ -88,49 +93,33 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         body: SafeArea(
           child: Row(
             children: [
-              if (wide) ...[
-                NavigationRail(
-                  backgroundColor: Palette.of(context).panel,
-                  indicatorColor: Palette.of(context).accent,
-                  selectedIconTheme: const IconThemeData(
-                    color: Color(0xFF111111),
-                  ),
-                  selectedIndex: tab,
-                  labelType: NavigationRailLabelType.all,
-                  unselectedIconTheme: const IconThemeData(color: Colors.white),
-                  unselectedLabelTextStyle: const TextStyle(
-                    color: Colors.white,
-                  ),
-                  selectedLabelTextStyle: TextStyle(
-                    color: Palette.of(context).accent,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  onDestinationSelected: (i) => setState(() => tab = i),
-                  destinations: [
-                    for (final d in _destinations)
-                      NavigationRailDestination(
-                        icon: Icon(d.$1),
-                        label: Text(d.$2),
-                      ),
-                  ],
+              if (wide)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Center(child: _dock(vertical: true)),
                 ),
-              ],
               Expanded(child: body),
             ],
           ),
         ),
         bottomNavigationBar: wide
             ? null
-            : NavigationBar(
-                selectedIndex: tab,
-                onDestinationSelected: (i) => setState(() => tab = i),
-                destinations: [
-                  for (final d in _destinations)
-                    NavigationDestination(icon: Icon(d.$1), label: d.$2),
-                ],
+            : SafeArea(
+                minimum: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: _dock(),
+                ),
               ),
       );
     },
+  );
+
+  Widget _dock({bool vertical = false}) => NavDock(
+    items: _destinations,
+    index: tab,
+    vertical: vertical,
+    onSelected: (i) => setState(() => tab = i),
   );
 
   Widget _page(List<Widget> children) => ListView(

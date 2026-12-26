@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:card_benefits/main.dart';
 import 'package:card_benefits/models.dart';
+import 'package:card_benefits/nav_dock.dart';
 import 'package:card_benefits/nearby.dart';
 import 'package:card_benefits/purchase.dart';
 import 'package:card_benefits/reminders.dart';
@@ -154,7 +155,7 @@ void main() {
     await tester.pumpWidget(
       App(store: store, purchases: Purchases(store), catalog: const []),
     );
-    await tester.tap(find.text('Nearby'));
+    await tester.tap(find.byTooltip('Nearby'));
     await tester.pumpAndSettle();
     expect(find.textContaining('made-up places'), findsOneWidget);
     expect(find.text('Olive & Ember'), findsOneWidget);
@@ -411,7 +412,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final wide = size.width >= 600;
-      expect(find.byType(NavigationRail), wide ? findsOneWidget : findsNothing);
+      expect(tester.widget<NavDock>(find.byType(NavDock)).vertical, wide);
       expect(find.text('Log a purchase'), wide ? findsOneWidget : findsNothing);
       if (hinge != null) {
         expect(
