@@ -259,7 +259,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Get started'), 100);
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
-      expect(find.text('Welcome to Credvo'), findsNothing);
+      expect(find.text('Welcome to'), findsNothing);
       expect(find.text('Add your first card'), findsOneWidget);
       expect(Store(await SharedPreferences.getInstance()).welcomed, isTrue);
       expect(tester.takeException(), isNull);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_icon.dart';
+import 'wordmark.dart';
 
 /// Shown once, on the first start.
 class Welcome extends StatelessWidget {
@@ -63,13 +64,12 @@ class Welcome extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Welcome to Credvo',
+                      'Welcome to',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: TextStyle(fontSize: 16),
                     ),
+                    const Center(child: Wordmark(size: 44)),
+                    const SizedBox(height: 4),
                     Text(
                       'Get more from the cards you already have.',
                       textAlign: TextAlign.center,

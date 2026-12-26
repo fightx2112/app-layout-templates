@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +20,12 @@ Future<List<CreditCard>> loadCatalog() async => [
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The wordmark font's licence has to travel with the app.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Jost',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   final store = Store(await SharedPreferences.getInstance());
   final purchases = Purchases(store)..start();
   final reminders = Reminders();

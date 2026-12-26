@@ -12,6 +12,7 @@ import 'purchase.dart';
 import 'store.dart';
 import 'suggest.dart';
 import 'theme.dart';
+import 'wordmark.dart';
 
 /// At this width there is room for a list and a detail side by side.
 const wideWidth = 600.0;
@@ -167,12 +168,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Credvo',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ),
+          const Expanded(child: Wordmark(size: 24)),
           IconButton(
             tooltip: 'Appearance',
             icon: const Icon(Icons.palette_outlined),

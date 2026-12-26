@@ -66,6 +66,13 @@ flutter:
     - assets/catalog.json
     - assets/suggestions.json
     - assets/icons/
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: Jost
+      fonts:
+        - asset: assets/fonts/Jost-Light.ttf
+          weight: 300
 
   # To add assets to your application, add an assets section, like this:
   # assets:
