@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Builds app/assets/suggestions.json (rates, for comparisons) and
-app/assets/catalog.json (cards to pick, with credits) from the checked data.
+"""Builds app/assets/catalog.json from the checked data: the cards to pick, with
+credits, and the rates used for comparisons. The same file is what you publish
+for apps to download (see app/README.md).
 
 Only rates that apply to everyday spending are kept. Travel-portal, brand,
 rotating, chosen and introductory rates are left out, so estimates run low.
 """
-import json, pathlib, re
+import datetime, json, pathlib, re
 
 from credits import CREDITS, benefits
 
@@ -95,9 +96,20 @@ for c in json.loads((ROOT / 'data/cards.json').read_text()):
                   for k, v in rates.items()},
         'benefits': benefits(c)})
 
-(ROOT / 'app/assets/suggestions.json').write_text(
-    json.dumps({'checked': '2026-12-25', 'cards': out}, indent=1) + '\n')
 missing = set(CREDITS) - {o['name'] for o in out}
 assert not missing, missing
-(ROOT / 'app/assets/catalog.json').write_text(json.dumps(catalog, indent=1) + '\n')
-print(len(out), 'cards,', sum(len(c['benefits']) for c in catalog), 'credits')
+
+# The day the data was checked against the banks. Change it with the data.
+CHECKED = '2026-12-25'
+path = ROOT / 'app/assets/catalog.json'
+new = {'format': 1, 'version': 0, 'checked': CHECKED, 'cards': catalog, 'offers': out}
+old = json.loads(path.read_text()) if path.exists() else None
+old = old if isinstance(old, dict) else None
+# Apps only take a higher version, so it rises whenever anything changes.
+if old and {**old, 'version': 0} == new:
+    new['version'] = old['version']
+else:
+    today = int(datetime.date.today().strftime('%Y%m%d')) * 100
+    new['version'] = max(today, old['version'] + 1 if old else 0)
+path.write_text(json.dumps(new, indent=1) + '\n')
+print(len(out), 'cards,', sum(len(c['benefits']) for c in catalog), 'credits, version', new['version'])

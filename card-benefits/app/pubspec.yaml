@@ -40,6 +40,7 @@ dependencies:
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
   in_app_purchase: ^3.3.2
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
@@ -64,7 +65,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/catalog.json
-    - assets/suggestions.json
     - assets/icons/
     - assets/fonts/OFL.txt
 

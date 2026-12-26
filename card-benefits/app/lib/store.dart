@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'sync.dart';
 import 'theme.dart';
 
 const freeCardLimit = 2;
@@ -140,7 +141,19 @@ class Store extends ChangeNotifier {
     _save();
   }
 
+  /// Applies the card list to the cards picked from it.
+  void applyCatalog(List<CreditCard> catalog) {
+    final latest = {for (final c in catalog) c.id: c};
+    final before = jsonEncode([for (final c in cards) c.toJson()]);
+    cards = [
+      for (final c in cards)
+        latest[c.id] == null ? c : updatedCard(c, latest[c.id]!, now()),
+    ];
+    if (jsonEncode([for (final c in cards) c.toJson()]) != before) _save();
+  }
+
   void setRates(CreditCard c, Map<String, double> rates) {
+    c.ownRates = true;
     c.rates
       ..clear()
       ..addAll(rates);

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'dart:ui';
 
+import 'package:card_benefits/catalog.dart';
 import 'package:card_benefits/main.dart';
 import 'package:card_benefits/models.dart';
 import 'package:card_benefits/nav_dock.dart';
@@ -11,6 +14,8 @@ import 'package:card_benefits/store.dart';
 import 'package:card_benefits/suggest.dart';
 import 'package:card_benefits/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -294,7 +299,7 @@ void main() {
   });
 
   test('the data has the rates the review found missing', () async {
-    final (_, offers) = await loadOffers();
+    final offers = (await loadLatest()).offers;
     Offer find(String name) => offers.firstWhere((o) => o.name == name);
     expect(find('Autograph').rates['dining']?.rate, 3);
     expect(find('Autograph').rates['gas']?.rate, 3);
@@ -330,7 +335,7 @@ void main() {
   });
 
   test('real cards carry their credits, split per period', () async {
-    final catalog = await loadCatalog();
+    final catalog = (await loadLatest()).cards;
     expect(catalog, hasLength(31));
     final platinum = catalog.firstWhere(
       (c) => c.name == 'American Express The Platinum Card',
@@ -369,6 +374,89 @@ void main() {
     s.setOpened(c, DateTime(2024, 3, 15));
     expect(c.used(travel, now), 100);
     expect(c.window(travel, now).key, '2026-03-15');
+  });
+
+  String listing(int version, {double amount = 25, double rate = 3}) =>
+      jsonEncode({
+        'format': 1,
+        'version': version,
+        'checked': '2027-01-01',
+        'offers': [],
+        'cards': [
+          {
+            'id': 'x',
+            'name': 'X',
+            'fee': 95,
+            'rates': {'Everything': rate},
+            'benefits': [
+              {
+                'id': 'a',
+                'name': 'A',
+                'amount': amount,
+                'period': 'monthly',
+                'listed': true,
+              },
+            ],
+          },
+        ],
+      });
+
+  test('an update keeps usage, own credits and own rates', () async {
+    final s = await newStore();
+    Benefit b(String id, {bool listed = true}) => Benefit(
+      id: id,
+      name: id,
+      amount: 10,
+      period: Period.monthly,
+      listed: listed,
+    );
+    s.addCard(
+      CreditCard(
+        id: 'x',
+        name: 'X',
+        fee: 0,
+        rates: {'Everything': 1},
+        benefits: [b('a'), b('gone'), b('mine', listed: false)],
+      ),
+    );
+    final a = s.cards.single.benefits.first;
+    s.logUse(s.cards.single, a, 4);
+    s.applyCatalog(Catalog.parse(listing(1)).cards);
+    var c = s.cards.single;
+    expect((c.fee, c.rates['Everything']), (95, 3));
+    final updated = c.benefits.firstWhere((b) => b.id == 'a');
+    expect((updated.amount, c.used(updated, now)), (25, 4));
+    expect(dueList(s.cards, now).map((d) => d.benefit.id).toSet(), {
+      'a',
+      'mine',
+    });
+    s.setRates(c, {'Everything': 2});
+    s.applyCatalog(Catalog.parse(listing(2, rate: 5)).cards);
+    c = s.cards.single;
+    expect(c.rates, {'Everything': 2});
+    expect(c.benefits, hasLength(3));
+  });
+
+  test('only a newer, readable card list is kept', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final shipped = await loadLatest(prefs);
+    Future<bool> fetch(String body, {int status = 200, String? url}) =>
+        refreshCatalog(
+          prefs,
+          shipped.version,
+          url: url ?? 'https://example.com/c.json',
+          client: MockClient((_) async => http.Response(body, status)),
+        );
+    final newer = listing(shipped.version + 1);
+    expect(await fetch(listing(shipped.version)), isFalse);
+    expect(await fetch('<html>'), isFalse);
+    expect(await fetch(listing(shipped.version + 1, amount: -5)), isFalse);
+    expect(await fetch(newer, status: 404), isFalse);
+    expect(await fetch(newer, url: 'http://example.com/c.json'), isFalse);
+    expect((await loadLatest(prefs)).version, shipped.version);
+    expect(await fetch(newer), isTrue);
+    expect((await loadLatest(prefs)).cards.single.name, 'X');
   });
 
   test('card color is saved', () async {

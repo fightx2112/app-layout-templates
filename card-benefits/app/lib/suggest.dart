@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import 'catalog.dart';
 import 'models.dart';
 import 'store.dart';
 
@@ -127,22 +126,6 @@ bool owns(CreditCard card, Offer offer) {
       (issuer == null || issuer == offer.issuer);
 }
 
-Future<(String, List<Offer>)> loadOffers() async {
-  // Decoded here: loadString hands large files to another isolate, which adds
-  // delay for a file this small.
-  final bytes = await rootBundle.load('assets/suggestions.json');
-  final j = jsonDecode(
-    utf8.decode(Uint8List.sublistView(bytes)),
-  ) as Map<String, dynamic>;
-  return (
-    j['checked'] as String,
-    [
-      for (final c in j['cards'] as List)
-        Offer.fromJson(c as Map<String, dynamic>),
-    ],
-  );
-}
-
 /// Lets the user enter what a card earns. Saves only on Save.
 Future<void> editRates(BuildContext context, Store store, CreditCard c) async {
   final text = {
@@ -252,11 +235,11 @@ class _SuggestScreenState extends State<SuggestScreen> {
   }
 
   Future<void> _load() async {
-    final (date, list) = await loadOffers();
+    final latest = await loadLatest();
     if (!mounted) return;
     setState(() {
-      checked = date;
-      offers = list;
+      checked = latest.checked;
+      offers = latest.offers;
     });
   }
 

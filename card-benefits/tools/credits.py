@@ -130,7 +130,10 @@ def benefits(card):
         note = ' '.join(filter(None, [
             row.get('note'),
             UNSURE if src['reset'] == 'unknown' else None]))
-        b = {'id': row['name'].lower().replace(' ', '-'), 'name': row['name'],
+        # The id ties a credit to what users have logged. When renaming a
+        # credit, pass id= with its old value.
+        b = {'id': row.get('id', row['name'].lower().replace(' ', '-')),
+             'name': row['name'], 'listed': True,
              'amount': row['amount'], 'period': row['period'],
              'cardYear': src['reset'] == 'cardmember_year', 'where': row['where']}
         if note:

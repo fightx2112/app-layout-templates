@@ -1,22 +1,17 @@
-import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'catalog.dart';
 import 'models.dart';
 import 'purchase.dart';
 import 'reminders.dart';
 import 'screens.dart';
 import 'store.dart';
 import 'welcome.dart';
-
-Future<List<CreditCard>> loadCatalog() async => [
-  for (final c
-      in jsonDecode(await rootBundle.loadString('assets/catalog.json')) as List)
-    CreditCard.fromJson((c as Map).cast<String, dynamic>()),
-];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,12 +21,18 @@ Future<void> main() async {
       'Jost',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
-  final store = Store(await SharedPreferences.getInstance());
+  final prefs = await SharedPreferences.getInstance();
+  final store = Store(prefs);
   final purchases = Purchases(store)..start();
   final reminders = Reminders();
   store.addListener(() => reminders.sync(store.cards, store.now()));
   reminders.sync(store.cards, store.now());
-  runApp(App(store: store, purchases: purchases, catalog: await loadCatalog()));
+  final latest = await loadLatest(prefs);
+  // Before any screen holds a card, so none is left showing an old copy.
+  store.applyCatalog(latest.cards);
+  runApp(App(store: store, purchases: purchases, catalog: latest.cards));
+  // Picked up at the next start.
+  unawaited(refreshCatalog(prefs, latest.version));
 }
 
 class App extends StatelessWidget {

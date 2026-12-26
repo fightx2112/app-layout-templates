@@ -63,6 +63,7 @@ class Benefit {
     this.category,
     this.note,
     this.until,
+    this.listed = false,
     this.where = const [],
     Map<String, double>? used,
   }) : used = used ?? {};
@@ -77,6 +78,9 @@ class Benefit {
 
   /// The kind of place where it can be used, if it is tied to one.
   final String? category;
+
+  /// Comes from the card list, so updates may change it.
+  final bool listed;
 
   /// Conditions the user should know.
   final String? note;
@@ -106,6 +110,7 @@ class Benefit {
     'category': category,
     'note': note,
     'until': until,
+    'listed': listed,
     'where': where,
     'used': used,
   };
@@ -119,6 +124,7 @@ class Benefit {
     category: j['category'] as String?,
     note: j['note'] as String?,
     until: j['until'] as String?,
+    listed: j['listed'] as bool? ?? false,
     where: [...(j['where'] as List? ?? const []).cast<String>()],
     used: (j['used'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k as String, (v as num).toDouble()),
@@ -133,6 +139,7 @@ class CreditCard {
     required this.fee,
     this.opened,
     this.color = 'black',
+    this.ownRates = false,
     Map<String, double>? rates,
     List<Benefit>? benefits,
   }) : rates = rates ?? {},
@@ -148,6 +155,9 @@ class CreditCard {
   /// Card opening date, needed for benefits that reset on the anniversary.
   DateTime? opened;
   final Map<String, double> rates;
+
+  /// The user changed the rates, so updates leave them alone.
+  bool ownRates;
   final List<Benefit> benefits;
 
   Window window(Benefit b, DateTime now) =>
@@ -173,6 +183,7 @@ class CreditCard {
     'opened': opened?.toIso8601String(),
     'color': color,
     'rates': rates,
+    'ownRates': ownRates,
     'benefits': [for (final b in benefits) b.toJson()],
   };
 
@@ -182,6 +193,7 @@ class CreditCard {
     fee: (j['fee'] as num).toDouble(),
     opened: DateTime.tryParse(j['opened'] as String? ?? ''),
     color: j['color'] as String? ?? 'black',
+    ownRates: j['ownRates'] as bool? ?? false,
     rates: (j['rates'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k as String, (v as num).toDouble()),
     ),
