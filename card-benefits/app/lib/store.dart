@@ -8,6 +8,9 @@ import 'theme.dart';
 
 const freeCardLimit = 2;
 
+/// What a logged purchase just completed.
+enum Win { benefit, sweep }
+
 /// The user's cards, kept on the device only.
 class Store extends ChangeNotifier {
   Store(this._prefs, {DateTime Function()? clock})
@@ -65,6 +68,37 @@ class Store extends ChangeNotifier {
   void setSpend(Map<String, double> monthly) =>
       _prefs.setString('spend', jsonEncode(monthly));
 
+  /// Monthly credits used up this month, and how many there are.
+  (int, int) get challenge {
+    var done = 0, all = 0;
+    for (final c in cards) {
+      for (final b in c.benefits) {
+        if (b.period != Period.monthly) continue;
+        all++;
+        if (c.used(b, now()) >= b.amount) done++;
+      }
+    }
+    return (done, all);
+  }
+
+  static String _month(DateTime d) => d.toIso8601String().substring(0, 7);
+
+  /// Months in which every monthly credit was used.
+  Set<String> get _sweeps => {...?_prefs.getStringList('sweeps')};
+
+  /// Sweeps in a row. An unfinished current month does not break the run.
+  int get streak {
+    final sweeps = _sweeps;
+    final t = now();
+    var back = sweeps.contains(_month(DateTime(t.year, t.month))) ? 0 : 1;
+    var n = 0;
+    while (sweeps.contains(_month(DateTime(t.year, t.month - back)))) {
+      n++;
+      back++;
+    }
+    return n;
+  }
+
   bool get canAddCard => unlocked || cards.length < freeCardLimit;
 
   bool addCard(CreditCard c) {
@@ -90,15 +124,30 @@ class Store extends ChangeNotifier {
   }
 
   /// Adds [amount] to the current window, never past the benefit's value.
-  void logUse(CreditCard c, Benefit b, double amount) {
-    if (!(amount > 0)) return;
-    final total = c.used(b, now()) + amount;
+  /// Returns what this completed, if anything.
+  Win? logUse(CreditCard c, Benefit b, double amount) {
+    if (!(amount > 0)) return null;
+    final before = c.used(b, now());
+    final total = before + amount;
     b.used[c.window(b, now()).key] = total > b.amount ? b.amount : total;
+    Win? win;
+    if (before < b.amount && total >= b.amount) {
+      win = Win.benefit;
+      final (done, all) = challenge;
+      if (b.period == Period.monthly && done == all) {
+        win = Win.sweep;
+        _prefs.setStringList('sweeps', [..._sweeps..add(_month(now()))]);
+      }
+    }
     _save();
+    return win;
   }
 
   void resetUse(CreditCard c, Benefit b) {
     b.used.remove(c.window(b, now()).key);
+    if (b.period == Period.monthly) {
+      _prefs.setStringList('sweeps', [..._sweeps..remove(_month(now()))]);
+    }
     _save();
   }
 

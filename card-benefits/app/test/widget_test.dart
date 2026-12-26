@@ -161,6 +161,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('using every monthly credit is a sweep and builds a streak', () async {
+    var clock = now;
+    SharedPreferences.setMockInitialValues({});
+    final s = Store(await SharedPreferences.getInstance(), clock: () => clock);
+    Benefit monthly(String id) =>
+        Benefit(id: id, name: id, amount: 10, period: Period.monthly);
+    final c = CreditCard(
+      id: 'c',
+      name: 'c',
+      fee: 0,
+      benefits: [monthly('x'), monthly('y')],
+    );
+    s.addCard(c);
+    final x = c.benefits[0], y = c.benefits[1];
+    expect(s.logUse(c, x, 4), isNull);
+    expect(s.logUse(c, x, 6), Win.benefit);
+    expect(s.logUse(c, x, 1), isNull);
+    expect(s.logUse(c, y, 10), Win.sweep);
+    expect(s.streak, 1);
+    clock = DateTime(clock.year, clock.month + 1, 5);
+    expect((s.challenge, s.streak), ((0, 2), 1));
+    s.logUse(c, x, 10);
+    s.logUse(c, y, 10);
+    expect(s.streak, 2);
+    s.resetUse(c, y);
+    expect(s.streak, 1);
+    clock = DateTime(clock.year, clock.month + 2, 5);
+    expect(s.streak, 0);
+  });
+
+  for (final paid in [true, false]) {
+    testWidgets(
+      'confetti is ${paid ? 'shown to paid' : 'not for free'} users',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(900, 900);
+        addTearDown(tester.view.reset);
+        final store = await newStore();
+        if (paid) store.unlock();
+        store.addCard(card());
+        await tester.pumpWidget(
+          App(store: store, purchases: Purchases(store), catalog: const []),
+        );
+        expect(
+          find.textContaining('challenge'),
+          paid && store.challenge.$2 > 0 ? findsOneWidget : findsNothing,
+        );
+        await tester.tap(find.text('Mark all used'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final shown = find.textContaining(RegExp('Nailed it!|Clean sweep!'));
+        expect(shown, paid ? findsWidgets : findsNothing);
+        await tester.pumpAndSettle();
+        expect(find.text('Nailed it!'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('adding a card is celebrated for paid users', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final store = await newStore();
+    store.unlock();
+    await tester.pumpWidget(
+      App(store: store, purchases: Purchases(store), catalog: [card()]),
+    );
+    await tester.tap(find.text('Add your first card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a card'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Card a'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Card added!'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Card added!'), findsNothing);
+    expect(store.cards, hasLength(1));
+  });
+
   test('card color is saved', () async {
     final s = await newStore();
     s.addCard(card());

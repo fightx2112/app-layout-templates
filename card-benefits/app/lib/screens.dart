@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_icon.dart';
 import 'card_tile.dart';
+import 'celebrate.dart';
 import 'models.dart';
 import 'nearby.dart';
 import 'nearby_view.dart';
@@ -187,6 +188,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         )
       else
         _hero(total, open),
+      if (store.unlocked && store.challenge.$2 > 0) _challenge(),
       for (final d in dues)
         _DueTile(
           due: d,
@@ -347,6 +349,45 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     ),
   );
 
+  Widget _challenge() {
+    final (done, all) = store.challenge;
+    final streak = store.streak;
+    final month = const [
+      'January', 'February', 'March', 'April', 'May', 'June', 'July', //
+      'August', 'September', 'October', 'November', 'December',
+    ][store.now().month - 1];
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$month challenge',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                if (streak > 0) Text('🔥 $streak-month streak'),
+              ],
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: done / all, minHeight: 6),
+            const SizedBox(height: 8),
+            Text(
+              done == all
+                  ? 'Clean sweep! Every monthly credit used.'
+                  : '$done of $all monthly credits used',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ---- Cards --------------------------------------------------------------
 
   Widget _cards() => _page([
@@ -429,13 +470,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (picked.id.isEmpty) {
       final v = await _ask('Your card', ['Card name', 'Annual fee'], {1});
       if (v == null) return;
-      store.addCard(
-        CreditCard(id: _newId(), name: v[0], fee: double.parse(v[1])),
-      );
+      _added(CreditCard(id: _newId(), name: v[0], fee: double.parse(v[1])));
     } else {
       // Copy, so usage is never written into the catalog.
-      store.addCard(CreditCard.fromJson(picked.toJson()));
+      _added(CreditCard.fromJson(picked.toJson()));
     }
+  }
+
+  /// Saves a new card and, for paid users, welcomes it.
+  void _added(CreditCard c) {
+    if (!mounted || !store.addCard(c) || !store.unlocked) return;
+    final yearly = c.benefits.fold<double>(
+      0,
+      (sum, b) => sum + b.amount * 12 / b.period.months,
+    );
+    celebrate(
+      Overlay.of(context, rootOverlay: true),
+      'Card added!',
+      yearly > 0 ? '${money(yearly)} a year in credits to collect.' : c.name,
+    );
   }
 
   Future<void> _addBenefit(CreditCard c) async {
@@ -687,7 +740,23 @@ class _Detail extends StatelessWidget {
   final CreditCard card;
   final Benefit benefit;
 
+  /// Logs the use and, for paid users, celebrates what it completed.
+  void _use(OverlayState overlay, double amount) {
+    final win = store.logUse(card, benefit, amount);
+    if (win == null || !store.unlocked) return;
+    if (win == Win.sweep) {
+      celebrate(overlay, 'Clean sweep!', 'Every monthly credit used.');
+    } else {
+      celebrate(
+        overlay,
+        'Nailed it!',
+        'You used all ${money(benefit.amount)} of ${benefit.name}.',
+      );
+    }
+  }
+
   Future<void> _log(BuildContext context) async {
+    final overlay = Overlay.of(context, rootOverlay: true);
     var text = '';
     final amount = await showDialog<double>(
       context: context,
@@ -712,7 +781,7 @@ class _Detail extends StatelessWidget {
       ),
     );
     if (amount != null && amount.isFinite) {
-      store.logUse(card, benefit, amount);
+      _use(overlay, amount);
     }
   }
 
@@ -749,7 +818,8 @@ class _Detail extends StatelessWidget {
                 child: const Text('Log a purchase'),
               ),
               OutlinedButton(
-                onPressed: () => store.logUse(card, benefit, due.left),
+                onPressed: () =>
+                    _use(Overlay.of(context, rootOverlay: true), due.left),
                 child: const Text('Mark all used'),
               ),
             ],
@@ -808,6 +878,7 @@ class Paywall extends StatelessWidget {
                 for (final (title, sub) in const [
                   ('All your cards', 'The free version holds two'),
                   ('Deadline reminders', 'Before every credit expires'),
+                  ('Challenges', 'Confetti, monthly goals and streaks'),
                   ('Themes and icons', 'Make Credvo look the way you like'),
                   ('No bank login', 'Your card numbers are never asked for'),
                 ])
