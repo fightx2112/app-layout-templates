@@ -3,16 +3,20 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const app = path.join(__dirname, '..', 'app');
 const base = fs.readFileSync(path.join(__dirname, 'logo.svg'), 'utf8');
-// [background, ring, tick]. Keep the names in step with lib/app_icon.dart.
+// Colours in the order of `tokens`: background, back card, middle card (top,
+// bottom), front card (light, mid, dark). Keep the names in step with
+// lib/app_icon.dart.
+const tokens = ['#0B0B0C', '#6E5626', '#C9A355', '#7C5C22', '#F8E7B4', '#D4AF62', '#9A7430'];
 const colors = {
-  classic: ['#0B0B0C', '#D9BC7A', '#FFF8E8'],
-  gold: ['#D9BC7A', '#0B0B0C', '#0B0B0C'],
-  emerald: ['#10261F', '#C8F169', '#FFFFFF'],
-  midnight: ['#070D19', '#9CC3FF', '#FFFFFF'],
-  ivory: ['#FAF6EC', '#8A6A22', '#231D10'],
+  classic: tokens,
+  gold: ['#D9BC7A', '#9C7F45', '#4A3A18', '#2C2210', '#3A3428', '#1B1813', '#0B0B0C'],
+  emerald: ['#10261F', '#3F6B4A', '#9DC257', '#577A2C', '#EBFFB8', '#C8F169', '#7FA238'],
+  midnight: ['#070D19', '#2F4C7A', '#6E9BDD', '#35588F', '#E3EFFF', '#9CC3FF', '#5B87CC'],
+  ivory: ['#FAF6EC', '#D8C69B', '#B29149', '#7A5F24', '#B8964C', '#8A6A22', '#4E3B12'],
 };
-const svg = ([bg, ring, tick]) =>
-  base.replace('#0B0B0C', bg).replace('#D9BC7A', ring).replace('#FFF8E8', tick);
+const svg = palette =>
+  tokens.reduce((s, from, i) => s.replaceAll(from, `__${i}__`), base)
+    .replace(/__(\d)__/g, (_, i) => palette[i]);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 const assets = path.join(app, 'ios/Runner/Assets.xcassets');
