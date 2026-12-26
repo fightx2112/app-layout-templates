@@ -271,6 +271,16 @@
    "name": "Savor Student",
    "fee": 0,
    "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
+    "groceries": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
     "other": {
      "rate": 1,
      "cap": null,
@@ -310,6 +320,11 @@
    "name": "Strata Elite",
    "fee": 595,
    "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": false
+    },
     "other": {
      "rate": 1.5,
      "cap": null,
@@ -415,6 +430,21 @@
    "name": "Autograph",
    "fee": 0,
    "rates": {
+    "dining": {
+     "rate": 3,
+     "cap": null,
+     "limits": true
+    },
+    "travel": {
+     "rate": 3,
+     "cap": null,
+     "limits": true
+    },
+    "gas": {
+     "rate": 3,
+     "cap": null,
+     "limits": true
+    },
     "other": {
      "rate": 1,
      "cap": null,
@@ -482,6 +512,16 @@
    "name": "Altitude Connect",
    "fee": 0,
    "rates": {
+    "travel": {
+     "rate": 4,
+     "cap": null,
+     "limits": false
+    },
+    "gas": {
+     "rate": 4,
+     "cap": 4000.0,
+     "limits": false
+    },
     "dining": {
      "rate": 2,
      "cap": null,

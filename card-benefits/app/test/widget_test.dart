@@ -32,6 +32,7 @@ Future<Store> newStore({bool welcomed = true}) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('calendar windows', () {
     expect(windowFor(Period.monthly, now).daysLeft(now), 6);
     expect(windowFor(Period.quarterly, now).key, '2026-10-01');
@@ -96,7 +97,7 @@ void main() {
       rates: {'Everything': 2},
     );
     final more = suggest([flat, capped], [held], {'groceries': 1000});
-    expect(more.single.$2.round(), 85); // (420 - 240) - 95
+    expect(more.single.$2.round(), 145); // 6000 at 4% more, less the fee
   });
 
   testWidgets('suggestions appear once spending is entered', (tester) async {
@@ -232,6 +233,9 @@ void main() {
     await tester.tap(find.text('Add your first card'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add a card'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Card a'));
     await tester.pump();
@@ -261,6 +265,68 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test('a held card is recognised however its name is typed', () {
+    Offer offer(String issuer, String name) =>
+        Offer(issuer, name, 0, {'other': const Rate(1)});
+    CreditCard held(String name) => CreditCard(id: name, name: name, fee: 0);
+    final gold = offer('American Express', 'Gold Card');
+    for (final name in ['Amex Gold', 'gold card', 'American Express Gold']) {
+      expect(owns(held(name), gold), isTrue, reason: name);
+    }
+    expect(owns(held('Chase Gold'), gold), isFalse);
+    expect(owns(held('Delta Gold'), gold), isFalse);
+    expect(
+      owns(
+        held('Amex Platinum'),
+        offer('American Express', 'The Platinum Card'),
+      ),
+      isTrue,
+    );
+    expect(
+      owns(
+        held('Discover it Cash Back'),
+        offer('Discover', 'Discover it Cash Back'),
+      ),
+      isTrue,
+    );
+  });
+
+  test('the data has the rates the review found missing', () async {
+    final (_, offers) = await loadOffers();
+    Offer find(String name) => offers.firstWhere((o) => o.name == name);
+    expect(find('Autograph').rates['dining']?.rate, 3);
+    expect(find('Autograph').rates['gas']?.rate, 3);
+    expect(find('Savor Student').rates['groceries']?.rate, 3);
+    expect(find('Strata Elite').rates['dining']?.rate, 3);
+    final connect = find('Altitude Connect').rates;
+    expect((connect['travel']?.rate, connect['travel']?.cap), (4, null));
+    expect((connect['gas']?.rate, connect['gas']?.cap), (4, 4000));
+  });
+
+  testWidgets('suggestions wait for the rates of held cards', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 1400);
+    addTearDown(tester.view.reset);
+    final store = await newStore();
+    store.addCard(CreditCard(id: 'm', name: 'Mine', fee: 0));
+    store.setSpend({'other': 1000});
+    await tester.pumpWidget(MaterialApp(home: SuggestScreen(store)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('more a year'), findsNothing);
+    await tester.tap(find.text('Set rates for Mine'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('rate-Everything')), '2');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.cards.single.rates, {'Everything': 2});
+    expect(find.text('Set rates for Mine'), findsNothing);
+    // Nothing compared beats 2% on everything.
+    expect(find.textContaining('do as well'), findsOneWidget);
+  });
 
   test('card color is saved', () async {
     final s = await newStore();

@@ -423,6 +423,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   child: const Text('Add a benefit'),
                 ),
                 TextButton(
+                  onPressed: () => editRates(context, store, c),
+                  child: const Text('Reward rates'),
+                ),
+                TextButton(
                   onPressed: () => _confirmRemove(c),
                   child: const Text('Remove card'),
                 ),
@@ -441,6 +445,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _addCard() async {
     if (!store.canAddCard) return _paywall();
+    final (_, offers) = await loadOffers();
+    if (!mounted) return;
+    final known = [for (final o in offers) cardFor(o)];
     final picked = await showModalBottomSheet<CreditCard>(
       context: context,
       isScrollControlled: true,
@@ -448,6 +455,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         child: ListView(
           shrinkWrap: true,
           children: [
+            ListTile(
+              leading: const Icon(Icons.add),
+              title: const Text('My card is not listed'),
+              onTap: () =>
+                  Navigator.pop(context, CreditCard(id: '', name: '', fee: 0)),
+            ),
             for (final c in widget.catalog)
               ListTile(
                 leading: CardTile(color: c.color),
@@ -456,12 +469,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 enabled: !store.cards.any((x) => x.id == c.id),
                 onTap: () => Navigator.pop(context, c),
               ),
-            ListTile(
-              leading: const Icon(Icons.add),
-              title: const Text('My card is not listed'),
-              onTap: () =>
-                  Navigator.pop(context, CreditCard(id: '', name: '', fee: 0)),
-            ),
+            // Real cards come with reward rates; credits are added by hand.
+            for (final c in known)
+              ListTile(
+                leading: CardTile(color: c.color),
+                title: Text(c.name),
+                subtitle: Text('Fee ${money(c.fee)} · rates filled in'),
+                enabled: !store.cards.any((x) => x.id == c.id),
+                onTap: () => Navigator.pop(context, c),
+              ),
           ],
         ),
       ),

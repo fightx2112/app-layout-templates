@@ -16,6 +16,10 @@ CATEGORIES = {
     'u.s. supermarkets': [G], 'grocery stores': [G], 'supermarkets': [G], 'grocery': [G],
     'gas': [F], 'gas stations': [F], 'u.s. gas stations': [F], 'gas and ev charging': [F],
     'other travel': [T],
+    'restaurants, travel, gas, transit, streaming, phone plans': [D, T, F],
+    'travel (no cap stated) and gas/ev': [T, F],
+    'dining, grocery stores, entertainment, streaming': [D, G],
+    'other dining': [D],
     'everything else': [O], 'everything': [O], 'other': [O], 'all other': [O],
     'all other purchases': [O], 'all purchases': [O],
     'grocery and dining': [G, D], 'dining and grocery': [D, G],
@@ -68,11 +72,12 @@ for c in json.loads((ROOT / 'data/cards.json').read_text()):
             continue
         if CONDITIONAL.search(note):
             continue
-        cap = yearly_cap(note)
         for k in keys:
+            # A note such as "cap applies to gas only" must not cap the rest.
+            cap = None if 'applies to gas' in note and k != F else yearly_cap(note)
             if k not in rates or rate > rates[k]['rate']:
                 rates[k] = {'rate': rate, 'cap': cap,
-                            'limits': cap is None and bool(re.search(r'up to|cap|limit|\$\d', note, re.I))}
+                            'limits': cap is None and 'applies to gas' not in note and bool(re.search(r'up to|cap|limit|\$\d', note, re.I))}
     # Without a base rate the estimate would be badly wrong.
     if O not in rates:
         continue

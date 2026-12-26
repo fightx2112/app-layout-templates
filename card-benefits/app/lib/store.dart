@@ -127,6 +127,13 @@ class Store extends ChangeNotifier {
     _save();
   }
 
+  void setRates(CreditCard c, Map<String, double> rates) {
+    c.rates
+      ..clear()
+      ..addAll(rates);
+    _save();
+  }
+
   void addBenefit(CreditCard c, Benefit b) {
     c.benefits.add(b);
     _save();
