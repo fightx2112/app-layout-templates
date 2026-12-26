@@ -60,6 +60,7 @@ class Benefit {
     required this.amount,
     required this.period,
     this.cardYear = false,
+    this.category,
     this.where = const [],
     Map<String, double>? used,
   }) : used = used ?? {};
@@ -71,6 +72,9 @@ class Benefit {
 
   /// Resets on the card anniversary instead of the calendar.
   final bool cardYear;
+
+  /// The kind of place where it can be used, if it is tied to one.
+  final String? category;
   final List<String> where;
   final Map<String, double> used;
 
@@ -80,6 +84,7 @@ class Benefit {
     'amount': amount,
     'period': period.name,
     'cardYear': cardYear,
+    'category': category,
     'where': where,
     'used': used,
   };
@@ -90,6 +95,7 @@ class Benefit {
     amount: (j['amount'] as num).toDouble(),
     period: Period.values.byName(j['period'] as String),
     cardYear: j['cardYear'] as bool? ?? false,
+    category: j['category'] as String?,
     where: [...(j['where'] as List? ?? const []).cast<String>()],
     used: (j['used'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k as String, (v as num).toDouble()),
@@ -190,26 +196,29 @@ List<Due> dueList(List<CreditCard> cards, DateTime now) {
   return all;
 }
 
-/// Best card per category, falling back to each card's "Everything" rate.
-Map<String, (CreditCard, double)> bestByCategory(List<CreditCard> cards) {
-  double rate(CreditCard c, String category) {
+/// The card's multiplier for a category, else its "Everything" rate, else 0.
+double rateFor(CreditCard c, String category) {
+  double find(String key) {
     for (final e in c.rates.entries) {
-      if (e.key.toLowerCase() == category) return e.value;
+      if (e.key.toLowerCase() == key) return e.value;
     }
     return 0;
   }
 
+  final r = find(category.toLowerCase());
+  return r > 0 ? r : find('everything');
+}
+
+/// Best card per category.
+Map<String, (CreditCard, double)> bestByCategory(List<CreditCard> cards) {
   final labels = <String, String>{
     for (final c in cards)
       for (final k in c.rates.keys) k.toLowerCase(): k,
   };
   return {
-    for (final e in labels.entries)
-      e.value: cards
-          .map((c) {
-            final r = rate(c, e.key);
-            return (c, r > 0 ? r : rate(c, 'everything'));
-          })
+    for (final label in labels.values)
+      label: cards
+          .map((c) => (c, rateFor(c, label)))
           .reduce((a, b) => b.$2 > a.$2 ? b : a),
   };
 }

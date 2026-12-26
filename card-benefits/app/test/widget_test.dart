@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:card_benefits/main.dart';
 import 'package:card_benefits/models.dart';
+import 'package:card_benefits/nearby.dart';
 import 'package:card_benefits/purchase.dart';
 import 'package:card_benefits/reminders.dart';
 import 'package:card_benefits/screens.dart';
@@ -113,6 +114,50 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(store.spend['groceries'], 600);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('nearby prefers an unused credit and reports the best rate', () {
+    CreditCard make(String id, double rate, {bool credit = false}) =>
+        CreditCard(
+          id: id,
+          name: id,
+          fee: 0,
+          rates: {'Dining': rate},
+          benefits: [
+            if (credit)
+              Benefit(
+                id: 'd',
+                name: 'Dining credit',
+                amount: 10,
+                period: Period.monthly,
+                category: 'Dining',
+              ),
+          ],
+        );
+    final a = make('a', 1, credit: true), b = make('b', 4);
+    var s = adviseFor('Dining', [a, b], now);
+    expect((s.credit?.card, s.best, s.rate), (a, b, 4));
+    a.benefits.single.used['2026-12-01'] = 10;
+    s = adviseFor('Dining', [a, b], now);
+    expect((s.credit, s.best), (null, b));
+    expect(adviseFor('Gas', [a, b], now).best, isNull);
+  });
+
+  testWidgets('nearby tab shows sample places', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final store = await newStore();
+    store.addCard(card());
+    await tester.pumpWidget(
+      App(store: store, purchases: Purchases(store), catalog: const []),
+    );
+    await tester.tap(find.text('Nearby'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('made-up places'), findsOneWidget);
+    expect(find.text('Olive & Ember'), findsOneWidget);
+    expect(find.text('Pay with Card a'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

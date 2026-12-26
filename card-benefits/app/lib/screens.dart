@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'app_icon.dart';
 import 'card_tile.dart';
 import 'models.dart';
+import 'nearby.dart';
+import 'nearby_view.dart';
 import 'purchase.dart';
 import 'store.dart';
 import 'suggest.dart';
@@ -21,6 +23,7 @@ String daysText(int d) =>
 
 const _destinations = [
   (Icons.timer_outlined, 'To use'),
+  (Icons.near_me_outlined, 'Nearby'),
   (Icons.credit_card, 'Cards'),
   (Icons.star_outline, 'Best card'),
 ];
@@ -71,7 +74,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       final wide = MediaQuery.sizeOf(context).width >= wideWidth;
       final body = switch (tab) {
         0 => _toUse(wide),
-        1 => _cards(),
+        1 => NearbyView(
+          cards: store.cards,
+          now: store.now(),
+          source: const SamplePlaces(),
+        ),
+        2 => _cards(),
         _ => _best(),
       };
       return Scaffold(
@@ -174,7 +182,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _title('Use it or lose it'),
       if (store.cards.isEmpty)
         FilledButton(
-          onPressed: () => setState(() => tab = 1),
+          onPressed: () => setState(() => tab = 2),
           child: const Text('Add your first card'),
         )
       else
@@ -432,19 +440,34 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _addBenefit(CreditCard c) async {
     var period = Period.monthly;
+    String? category;
     final v = await _ask(
       'New benefit',
       ['Name', 'Amount'],
       {1},
       extra: StatefulBuilder(
-        builder: (context, set) => DropdownButton<Period>(
-          isExpanded: true,
-          value: period,
-          items: [
-            for (final p in Period.values)
-              DropdownMenuItem(value: p, child: Text(p.label)),
+        builder: (context, set) => Column(
+          children: [
+            DropdownButton<Period>(
+              isExpanded: true,
+              value: period,
+              items: [
+                for (final p in Period.values)
+                  DropdownMenuItem(value: p, child: Text(p.label)),
+              ],
+              onChanged: (p) => set(() => period = p!),
+            ),
+            DropdownButton<String?>(
+              isExpanded: true,
+              value: category,
+              items: [
+                const DropdownMenuItem(child: Text('Not tied to a place type')),
+                for (final c in placeCategories)
+                  DropdownMenuItem(value: c, child: Text('Used at: $c')),
+              ],
+              onChanged: (c) => set(() => category = c),
+            ),
           ],
-          onChanged: (p) => set(() => period = p!),
         ),
       ),
     );
@@ -456,6 +479,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         name: v[0],
         amount: double.parse(v[1]),
         period: period,
+        category: category,
       ),
     );
   }
