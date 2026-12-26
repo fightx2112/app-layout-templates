@@ -407,6 +407,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   onPressed: () => _addBenefit(c),
                   child: const Text('Add a benefit'),
                 ),
+                if (c.benefits.any((b) => b.cardYear))
+                  TextButton(
+                    onPressed: () async {
+                      final date = await _askOpened(c);
+                      if (date != null) store.setOpened(c, date);
+                    },
+                    child: const Text('Opening date'),
+                  ),
                 TextButton(
                   onPressed: () => editRates(context, store, c),
                   child: const Text('Reward rates'),
@@ -430,9 +438,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _addCard() async {
     if (!store.canAddCard) return _paywall();
-    final (_, offers) = await loadOffers();
-    if (!mounted) return;
-    final known = [for (final o in offers) cardFor(o)];
     final picked = await showModalBottomSheet<CreditCard>(
       context: context,
       isScrollControlled: true,
@@ -450,16 +455,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ListTile(
                 leading: CardTile(color: c.color),
                 title: Text(c.name),
-                subtitle: Text('Fee ${money(c.fee)} · made-up sample'),
-                enabled: !store.cards.any((x) => x.id == c.id),
-                onTap: () => Navigator.pop(context, c),
-              ),
-            // Real cards come with reward rates; credits are added by hand.
-            for (final c in known)
-              ListTile(
-                leading: CardTile(color: c.color),
-                title: Text(c.name),
-                subtitle: Text('Fee ${money(c.fee)} · rates filled in'),
+                subtitle: Text(
+                  'Fee ${money(c.fee)} · ${c.benefits.length} '
+                  '${c.benefits.length == 1 ? 'credit' : 'credits'} tracked',
+                ),
                 enabled: !store.cards.any((x) => x.id == c.id),
                 onTap: () => Navigator.pop(context, c),
               ),
@@ -474,8 +473,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _added(CreditCard(id: _newId(), name: v[0], fee: double.parse(v[1])));
     } else {
       // Copy, so usage is never written into the catalog.
-      _added(CreditCard.fromJson(picked.toJson()));
+      final card = CreditCard.fromJson(picked.toJson());
+      if (card.benefits.any((b) => b.cardYear)) {
+        card.opened = await _askOpened(card);
+      }
+      _added(card);
     }
+  }
+
+  /// Some credits reset each year the card was opened. Skipping is allowed.
+  Future<DateTime?> _askOpened(CreditCard c) async {
+    final today = store.now();
+    return showDatePicker(
+      context: context,
+      helpText: 'When did you open ${c.name}?',
+      cancelText: 'Skip',
+      initialDate: c.opened ?? today,
+      firstDate: DateTime(1990),
+      lastDate: today,
+    );
   }
 
   /// Saves a new card and, for paid users, welcomes it.
@@ -831,6 +847,24 @@ class _Detail extends StatelessWidget {
               ),
           ],
         ),
+        if (benefit.ended(store.now()))
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: Text('This offer has ended.'),
+          ),
+        if (benefit.note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(benefit.note!),
+          ),
+        if (benefit.cardYear && card.opened == null)
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: Text(
+              'This resets with your card year. Add the opening date on the '
+              'Cards tab; until then the calendar year is shown.',
+            ),
+          ),
         if (benefit.where.isNotEmpty) ...[
           const SizedBox(height: 24),
           const Text(

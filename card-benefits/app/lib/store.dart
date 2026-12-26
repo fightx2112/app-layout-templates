@@ -82,7 +82,7 @@ class Store extends ChangeNotifier {
     var done = 0, all = 0;
     for (final c in cards) {
       for (final b in c.benefits) {
-        if (b.period != Period.monthly) continue;
+        if (b.period != Period.monthly || b.ended(now())) continue;
         all++;
         if (c.used(b, now()) >= b.amount) done++;
       }
@@ -124,6 +124,19 @@ class Store extends ChangeNotifier {
 
   void setColor(CreditCard c, String color) {
     c.color = color;
+    _save();
+  }
+
+  /// Card-year deadlines follow this date. Use already logged moves with them.
+  void setOpened(CreditCard c, DateTime opened) {
+    final logged = {
+      for (final b in c.benefits)
+        if (b.cardYear) b: b.used.remove(c.window(b, now()).key),
+    };
+    c.opened = opened;
+    for (final e in logged.entries) {
+      if (e.value != null) e.key.used[c.window(e.key, now()).key] = e.value!;
+    }
     _save();
   }
 

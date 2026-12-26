@@ -61,6 +61,8 @@ class Benefit {
     required this.period,
     this.cardYear = false,
     this.category,
+    this.note,
+    this.until,
     this.where = const [],
     Map<String, double>? used,
   }) : used = used ?? {};
@@ -75,6 +77,23 @@ class Benefit {
 
   /// The kind of place where it can be used, if it is tied to one.
   final String? category;
+
+  /// Conditions the user should know.
+  final String? note;
+
+  /// Last day of a limited-time benefit, as yyyy-mm-dd.
+  final String? until;
+
+  bool ended(DateTime now) {
+    final last = DateTime.tryParse(until ?? '');
+    return last != null &&
+        day(
+          now.year,
+          now.month,
+          now.day,
+        ).isAfter(day(last.year, last.month, last.day));
+  }
+
   final List<String> where;
   final Map<String, double> used;
 
@@ -85,6 +104,8 @@ class Benefit {
     'period': period.name,
     'cardYear': cardYear,
     'category': category,
+    'note': note,
+    'until': until,
     'where': where,
     'used': used,
   };
@@ -96,6 +117,8 @@ class Benefit {
     period: Period.values.byName(j['period'] as String),
     cardYear: j['cardYear'] as bool? ?? false,
     category: j['category'] as String?,
+    note: j['note'] as String?,
+    until: j['until'] as String?,
     where: [...(j['where'] as List? ?? const []).cast<String>()],
     used: (j['used'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k as String, (v as num).toDouble()),
@@ -186,7 +209,8 @@ class Due {
 List<Due> dueList(List<CreditCard> cards, DateTime now) {
   final all = [
     for (final c in cards)
-      for (final b in c.benefits) Due(c, b, now),
+      for (final b in c.benefits)
+        if (!b.ended(now)) Due(c, b, now),
   ];
   all.sort((a, b) {
     if ((a.left > 0) != (b.left > 0)) return a.left > 0 ? -1 : 1;

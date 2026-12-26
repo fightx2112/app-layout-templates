@@ -329,6 +329,48 @@ void main() {
     expect(find.textContaining('do as well'), findsOneWidget);
   });
 
+  test('real cards carry their credits, split per period', () async {
+    final catalog = await loadCatalog();
+    expect(catalog, hasLength(31));
+    final platinum = catalog.firstWhere(
+      (c) => c.name == 'American Express The Platinum Card',
+    );
+    final resy = platinum.benefits.firstWhere((b) => b.name == 'Resy credit');
+    expect((resy.amount, resy.period), (100, Period.quarterly));
+    // Merchant-only credits are not offered at every restaurant.
+    expect(
+      catalog.expand((c) => c.benefits).where((b) => b.category == 'Dining'),
+      isEmpty,
+    );
+    expect(CreditCard.fromJson(platinum.toJson()).benefits, isNotEmpty);
+  });
+
+  test('ended offers drop off and the opening date keeps logged use', () async {
+    final s = await newStore();
+    final old = Benefit(
+      id: 'o',
+      name: 'o',
+      amount: 10,
+      period: Period.monthly,
+      until: '2026-11-30',
+    );
+    final travel = Benefit(
+      id: 't',
+      name: 't',
+      amount: 300,
+      period: Period.annual,
+      cardYear: true,
+    );
+    final c = CreditCard(id: 'c', name: 'c', fee: 0, benefits: [old, travel]);
+    s.addCard(c);
+    expect(dueList(s.cards, now).map((d) => d.benefit.id), ['t']);
+    expect(s.challenge, (0, 0));
+    s.logUse(c, travel, 100);
+    s.setOpened(c, DateTime(2024, 3, 15));
+    expect(c.used(travel, now), 100);
+    expect(c.window(travel, now).key, '2026-03-15');
+  });
+
   test('card color is saved', () async {
     final s = await newStore();
     s.addCard(card());

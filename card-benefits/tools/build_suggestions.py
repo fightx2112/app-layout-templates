@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Builds app/assets/suggestions.json from the checked card data.
+"""Builds app/assets/suggestions.json (rates, for comparisons) and
+app/assets/catalog.json (cards to pick, with credits) from the checked data.
 
 Only rates that apply to everyday spending are kept. Travel-portal, brand,
 rotating, chosen and introductory rates are left out, so estimates run low.
 """
 import json, pathlib, re
+
+from credits import CREDITS, benefits
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D, G, F, T, O = 'dining', 'groceries', 'gas', 'travel', 'other'
@@ -55,7 +58,7 @@ def yearly_cap(note):
     value = float(m[1].replace(',', '')) * (1000 if m[2] else 1)
     return value * {'quarter': 4, 'month': 12}.get(m[3].lower(), 1)
 
-out = []
+out, catalog = [], []
 for c in json.loads((ROOT / 'data/cards.json').read_text()):
     if not (c['type'] == 'personal' and c['annual_fee_verified']
             and c.get('card_status') == 'open'
@@ -83,7 +86,18 @@ for c in json.loads((ROOT / 'data/cards.json').read_text()):
         continue
     out.append({'issuer': c['issuer'], 'name': c['card'], 'fee': c['annual_fee'], 'rates': rates,
                 'url': c.get('official_url')})
+    full = f"{c['issuer']} {c['card']}"
+    color = next((v for k, v in (('Gold', 'gold'), ('Platinum', 'silver'),
+                  ('Sapphire', 'navy'), ('Blue', 'blue')) if k in c['card']), 'black')
+    catalog.append({
+        'id': full, 'name': full, 'fee': c['annual_fee'], 'color': color,
+        'rates': {('Everything' if k == O else k.title()): v['rate']
+                  for k, v in rates.items()},
+        'benefits': benefits(c)})
 
 (ROOT / 'app/assets/suggestions.json').write_text(
     json.dumps({'checked': '2026-12-25', 'cards': out}, indent=1) + '\n')
-print(len(out), 'cards')
+missing = set(CREDITS) - {o['name'] for o in out}
+assert not missing, missing
+(ROOT / 'app/assets/catalog.json').write_text(json.dumps(catalog, indent=1) + '\n')
+print(len(out), 'cards,', sum(len(c['benefits']) for c in catalog), 'credits')

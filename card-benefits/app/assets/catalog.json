@@ -1,8 +1,749 @@
 [
- {"id":"sample-travel","color":"navy","name":"Sample Travel Card","fee":395,"rates":{"Travel":5,"Dining":3,"Everything":1},
-  "benefits":[
-   {"id":"travel","name":"Travel credit","category":"Travel","amount":300,"period":"annual","where":["Flights and seat fees","Hotels","Trains, rideshare and parking"]},
-   {"id":"dining","name":"Dining credit","category":"Dining","amount":10,"period":"monthly","where":["Participating restaurants"]}]},
- {"id":"sample-everyday","color":"silver","name":"Sample Everyday Card","fee":0,"rates":{"Groceries":4,"Gas":3,"Everything":1.5},
-  "benefits":[{"id":"stream","name":"Streaming credit","amount":20,"period":"quarterly","where":["Streaming services"]}]}
+ {
+  "id": "American Express The Platinum Card",
+  "name": "American Express The Platinum Card",
+  "fee": 895,
+  "color": "silver",
+  "rates": {
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "hotel-credit",
+    "name": "Hotel credit",
+    "amount": 300,
+    "period": "semiannual",
+    "cardYear": false,
+    "where": [
+     "Prepaid Fine Hotels + Resorts via Amex Travel",
+     "The Hotel Collection via Amex Travel"
+    ],
+    "note": "The Hotel Collection needs a 2-night stay."
+   },
+   {
+    "id": "resy-credit",
+    "name": "Resy credit",
+    "amount": 100,
+    "period": "quarterly",
+    "cardYear": false,
+    "where": [
+     "U.S. Resy restaurants"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "digital-entertainment-credit",
+    "name": "Digital entertainment credit",
+    "amount": 25,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Disney+, Hulu, ESPN",
+     "NYT, WSJ",
+     "Paramount+, Peacock",
+     "YouTube Premium, YouTube TV"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "lululemon-credit",
+    "name": "lululemon credit",
+    "amount": 75,
+    "period": "quarterly",
+    "cardYear": false,
+    "where": [
+     "U.S. lululemon stores (not outlets)",
+     "lululemon.com"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "uber-cash",
+    "name": "Uber Cash",
+    "amount": 15,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Uber and Uber Eats"
+    ],
+    "note": "Add the card to your Uber account. December adds $20 more. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "uber-one-credit",
+    "name": "Uber One credit",
+    "amount": 120,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Auto-renewing Uber One membership"
+    ]
+   },
+   {
+    "id": "airline-fee-credit",
+    "name": "Airline fee credit",
+    "amount": 200,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Fees at one airline you select"
+    ],
+    "note": "Select the airline first. Tickets do not count."
+   },
+   {
+    "id": "clear+-credit",
+    "name": "CLEAR+ credit",
+    "amount": 219,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Auto-renewing CLEAR+ membership"
+    ]
+   },
+   {
+    "id": "walmart+-credit",
+    "name": "Walmart+ credit",
+    "amount": 12.95,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Monthly Walmart+ membership"
+    ],
+    "note": "We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "oura-ring-credit",
+    "name": "Oura Ring credit",
+    "amount": 200,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "ouraring.com"
+    ],
+    "note": "Enrollment required."
+   }
+  ]
+ },
+ {
+  "id": "American Express Gold Card",
+  "name": "American Express Gold Card",
+  "fee": 325,
+  "color": "gold",
+  "rates": {
+   "Dining": 4,
+   "Groceries": 4,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "uber-cash",
+    "name": "Uber Cash",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Uber and Uber Eats"
+    ],
+    "note": "Add the card to your Uber account. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "dining-credit",
+    "name": "Dining credit",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Grubhub and Seamless",
+     "Buffalo Wild Wings",
+     "Five Guys",
+     "The Cheesecake Factory",
+     "Wonder"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   },
+   {
+    "id": "resy-credit",
+    "name": "Resy credit",
+    "amount": 50,
+    "period": "semiannual",
+    "cardYear": false,
+    "where": [
+     "U.S. Resy restaurants"
+    ],
+    "note": "Enrollment required."
+   },
+   {
+    "id": "dunkin'-credit",
+    "name": "Dunkin' credit",
+    "amount": 7,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "U.S. Dunkin' locations"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   }
+  ]
+ },
+ {
+  "id": "American Express Blue Cash Everyday",
+  "name": "American Express Blue Cash Everyday",
+  "fee": 0,
+  "color": "blue",
+  "rates": {
+   "Groceries": 3,
+   "Gas": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "disney-streaming-credit",
+    "name": "Disney streaming credit",
+    "amount": 7,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "DisneyPlus.com",
+     "Hulu.com",
+     "Stream.ESPN.com"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   }
+  ]
+ },
+ {
+  "id": "American Express Blue Cash Preferred",
+  "name": "American Express Blue Cash Preferred",
+  "fee": 95,
+  "color": "blue",
+  "rates": {
+   "Groceries": 6,
+   "Gas": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "disney-streaming-credit",
+    "name": "Disney streaming credit",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "DisneyPlus.com",
+     "Hulu.com",
+     "Stream.ESPN.com"
+    ],
+    "note": "Enrollment required. We could not confirm the reset date. Check your account."
+   }
+  ]
+ },
+ {
+  "id": "Chase Sapphire Reserve",
+  "name": "Chase Sapphire Reserve",
+  "fee": 795,
+  "color": "navy",
+  "rates": {
+   "Dining": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "travel-credit",
+    "name": "Travel credit",
+    "amount": 300,
+    "period": "annual",
+    "cardYear": true,
+    "where": [
+     "Travel purchases"
+    ],
+    "category": "Travel"
+   },
+   {
+    "id": "the-edit-hotel-credit",
+    "name": "The Edit hotel credit",
+    "amount": 500,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "The Edit via Chase Travel"
+    ],
+    "note": "Prepaid stays of 2+ nights, up to $250 each."
+   },
+   {
+    "id": "exclusive-tables-credit",
+    "name": "Exclusive Tables credit",
+    "amount": 150,
+    "period": "semiannual",
+    "cardYear": false,
+    "where": [
+     "Sapphire Reserve Exclusive Tables restaurants"
+    ]
+   },
+   {
+    "id": "stubhub-credit",
+    "name": "StubHub credit",
+    "amount": 150,
+    "period": "semiannual",
+    "cardYear": false,
+    "where": [
+     "StubHub",
+     "viagogo"
+    ],
+    "note": "Activate once first.",
+    "until": "2027-12-31"
+   },
+   {
+    "id": "doordash-promos",
+    "name": "DoorDash promos",
+    "amount": 35,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "DoorDash"
+    ],
+    "note": "One $15 and two $10 non-restaurant promos. Needs DashPass.",
+    "until": "2029-12-31"
+   },
+   {
+    "id": "lyft-credit",
+    "name": "Lyft credit",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Lyft app"
+    ],
+    "note": "Add the card to the Lyft app.",
+    "until": "2027-09-30"
+   },
+   {
+    "id": "peloton-credit",
+    "name": "Peloton credit",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "Peloton membership"
+    ],
+    "note": "Activate once first.",
+    "until": "2027-12-31"
+   }
+  ]
+ },
+ {
+  "id": "Chase Sapphire Preferred",
+  "name": "Chase Sapphire Preferred",
+  "fee": 95,
+  "color": "navy",
+  "rates": {
+   "Dining": 3,
+   "Gas": 3,
+   "Travel": 2,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "hotel-credit",
+    "name": "Hotel credit",
+    "amount": 100,
+    "period": "annual",
+    "cardYear": true,
+    "where": [
+     "Hotels booked via Chase Travel"
+    ]
+   },
+   {
+    "id": "doordash-promo",
+    "name": "DoorDash promo",
+    "amount": 10,
+    "period": "monthly",
+    "cardYear": false,
+    "where": [
+     "DoorDash non-restaurant orders"
+    ],
+    "note": "Needs an activated DashPass.",
+    "until": "2029-12-31"
+   }
+  ]
+ },
+ {
+  "id": "Chase Freedom Flex",
+  "name": "Chase Freedom Flex",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "doordash-promo",
+    "name": "DoorDash promo",
+    "amount": 10,
+    "period": "quarterly",
+    "cardYear": false,
+    "where": [
+     "DoorDash non-restaurant orders"
+    ],
+    "note": "Needs an activated DashPass.",
+    "until": "2029-12-31"
+   }
+  ]
+ },
+ {
+  "id": "Chase Freedom Unlimited",
+  "name": "Chase Freedom Unlimited",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Everything": 1.5
+  },
+  "benefits": [
+   {
+    "id": "doordash-promo",
+    "name": "DoorDash promo",
+    "amount": 10,
+    "period": "quarterly",
+    "cardYear": false,
+    "where": [
+     "DoorDash non-restaurant orders"
+    ],
+    "note": "Needs an activated DashPass.",
+    "until": "2029-12-31"
+   }
+  ]
+ },
+ {
+  "id": "Chase Freedom Rise",
+  "name": "Chase Freedom Rise",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": [
+   {
+    "id": "doordash-promo",
+    "name": "DoorDash promo",
+    "amount": 10,
+    "period": "quarterly",
+    "cardYear": false,
+    "where": [
+     "DoorDash non-restaurant orders"
+    ],
+    "note": "Needs an activated DashPass.",
+    "until": "2029-12-31"
+   }
+  ]
+ },
+ {
+  "id": "Capital One Venture X",
+  "name": "Capital One Venture X",
+  "fee": 395,
+  "color": "black",
+  "rates": {
+   "Everything": 2
+  },
+  "benefits": [
+   {
+    "id": "travel-credit",
+    "name": "Travel credit",
+    "amount": 300,
+    "period": "annual",
+    "cardYear": true,
+    "where": [
+     "Capital One Travel bookings"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Capital One Venture",
+  "name": "Capital One Venture",
+  "fee": 95,
+  "color": "black",
+  "rates": {
+   "Everything": 2
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One VentureOne",
+  "name": "Capital One VentureOne",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.25
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One Savor (incl. Savor for Good Credit)",
+  "name": "Capital One Savor (incl. Savor for Good Credit)",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Groceries": 3,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One Quicksilver",
+  "name": "Capital One Quicksilver",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One QuicksilverOne",
+  "name": "Capital One QuicksilverOne",
+  "fee": 39,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One Savor Student",
+  "name": "Capital One Savor Student",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Groceries": 3,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One Quicksilver Student",
+  "name": "Capital One Quicksilver Student",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": []
+ },
+ {
+  "id": "Capital One Quicksilver Secured",
+  "name": "Capital One Quicksilver Secured",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": []
+ },
+ {
+  "id": "Citi Strata Elite",
+  "name": "Citi Strata Elite",
+  "fee": 595,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Everything": 1.5
+  },
+  "benefits": [
+   {
+    "id": "hotel-benefit",
+    "name": "Hotel benefit",
+    "amount": 300,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Hotels via cititravel.com"
+    ],
+    "note": "One stay of 2+ nights."
+   },
+   {
+    "id": "splurge-credit",
+    "name": "Splurge credit",
+    "amount": 200,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Up to 2 brands you choose"
+    ],
+    "note": "Activate the brands first."
+   },
+   {
+    "id": "blacklane-credit",
+    "name": "Blacklane credit",
+    "amount": 100,
+    "period": "semiannual",
+    "cardYear": false,
+    "where": [
+     "Blacklane rides"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Citi Strata Premier",
+  "name": "Citi Strata Premier",
+  "fee": 95,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Groceries": 3,
+   "Gas": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "hotel-discount",
+    "name": "Hotel discount",
+    "amount": 100,
+    "period": "annual",
+    "cardYear": false,
+    "where": [
+     "Hotels via cititravel.com"
+    ],
+    "note": "One prepaid stay of $500 or more."
+   }
+  ]
+ },
+ {
+  "id": "Citi Strata",
+  "name": "Citi Strata",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Groceries": 3,
+   "Gas": 3,
+   "Dining": 2,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "Citi Double Cash",
+  "name": "Citi Double Cash",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 2
+  },
+  "benefits": []
+ },
+ {
+  "id": "Wells Fargo Autograph Journey",
+  "name": "Wells Fargo Autograph Journey",
+  "fee": 95,
+  "color": "black",
+  "rates": {
+   "Travel": 3,
+   "Dining": 3,
+   "Everything": 1
+  },
+  "benefits": [
+   {
+    "id": "airline-credit",
+    "name": "Airline credit",
+    "amount": 50,
+    "period": "annual",
+    "cardYear": true,
+    "where": [
+     "Airline purchases of $50 or more"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Wells Fargo Autograph",
+  "name": "Wells Fargo Autograph",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 3,
+   "Travel": 3,
+   "Gas": 3,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "Wells Fargo Active Cash",
+  "name": "Wells Fargo Active Cash",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 2
+  },
+  "benefits": []
+ },
+ {
+  "id": "U.S. Bank Cash+",
+  "name": "U.S. Bank Cash+",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "U.S. Bank Altitude Go",
+  "name": "U.S. Bank Altitude Go",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Dining": 4,
+   "Groceries": 2,
+   "Gas": 2,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "U.S. Bank Altitude Connect",
+  "name": "U.S. Bank Altitude Connect",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Travel": 4,
+   "Gas": 4,
+   "Dining": 2,
+   "Groceries": 2,
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "U.S. Bank Smartly Visa Signature",
+  "name": "U.S. Bank Smartly Visa Signature",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 2
+  },
+  "benefits": []
+ },
+ {
+  "id": "Discover Discover it Cash Back",
+  "name": "Discover Discover it Cash Back",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1
+  },
+  "benefits": []
+ },
+ {
+  "id": "Discover Discover it Miles",
+  "name": "Discover Discover it Miles",
+  "fee": 0,
+  "color": "black",
+  "rates": {
+   "Everything": 1.5
+  },
+  "benefits": []
+ }
 ]

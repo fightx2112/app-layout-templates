@@ -127,14 +127,6 @@ bool owns(CreditCard card, Offer offer) {
       (issuer == null || issuer == offer.issuer);
 }
 
-/// The offer as one of the user's cards, with its rates filled in.
-CreditCard cardFor(Offer o) => CreditCard(
-  id: '${o.issuer} ${o.name}',
-  name: '${o.issuer} ${o.name}',
-  fee: o.fee,
-  rates: {for (final e in o.rates.entries) rateLabels[e.key]!: e.value.rate},
-);
-
 Future<(String, List<Offer>)> loadOffers() async {
   // Decoded here: loadString hands large files to another isolate, which adds
   // delay for a file this small.
