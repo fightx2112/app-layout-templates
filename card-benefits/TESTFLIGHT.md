@@ -1,30 +1,37 @@
 # Getting Credvo onto an iPhone with TestFlight
 
-The build runs on Codemagic, using `codemagic.yaml` in the repository root.
+GitHub Actions builds and uploads the app (`.github/workflows/testflight.yml`).
 Menu names below were not checked against the live sites and may differ.
-Keys and passwords go only into Apple's and Codemagic's own pages.
 
-## Apple (developer.apple.com and App Store Connect)
-1. Certificates, Identifiers & Profiles → Identifiers: add the App ID
-   `com.credvo.app`, with In-App Purchase. If it is taken, pick another and
-   change it in `codemagic.yaml` and the Xcode project. It cannot change after
+## Once, on Apple's sites
+1. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers:
+   add the App ID `com.credvo.app`, with In-App Purchase. It cannot change after
    the first upload.
 2. App Store Connect → Apps: create the app with that ID.
-3. Users and Access → Integrations → App Store Connect API: create a key with
-   the App Manager role. Download the `.p8` file; it is offered only once.
+3. App Store Connect → Users and Access → Integrations → App Store Connect API:
+   create a **team** key with the **Admin** role. Download the `.p8` file (it is
+   offered once). Note the Key ID and the Issuer ID.
+4. developer.apple.com → Membership details: note the Team ID.
 
-## Codemagic (codemagic.io)
-4. Sign in with GitHub and add this repository.
-5. Team settings → integrations: add the API key and name it `credvo_asc`.
-6. Team settings → codemagic.yaml settings → Code signing identities: create
-   or upload an Apple Distribution certificate, then fetch the App Store profile
-   for `com.credvo.app` (create it in Apple's Profiles page if none is listed).
-7. Start the workflow "Credvo to TestFlight" on the branch you want.
+## Once, on GitHub
+Repository → Settings → Secrets and variables → Actions → New repository secret:
+
+| Name | Value |
+|---|---|
+| `APPSTORE_API_KEY` | The whole text of the `.p8` file |
+| `APPSTORE_KEY_ID` | Key ID |
+| `APPSTORE_ISSUER_ID` | Issuer ID |
+| `APPLE_TEAM_ID` | Team ID |
+
+Enter them only there, never in a chat or a file. An Admin key can change a lot
+in your Apple account: revoke it if you stop using this build.
+
+## Each build
+Change `card-benefits/testflight-build.txt` on the branch and push.
 
 ## On the phone
-8. App Store Connect → the app → TestFlight: add yourself as an internal tester
-   once the build has finished processing.
-9. Install Apple's TestFlight app and accept the invitation.
+App Store Connect → the app → TestFlight: add yourself as an internal tester,
+then install from Apple's TestFlight app.
 
 ## To try the paid unlock
 Accept the Paid Apps agreement, then add a **non-consumable** in-app purchase
